@@ -1,0 +1,1534 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Rateio Jantar Capivara</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='46' fill='%23081931' stroke='%23F5B82E' stroke-width='6'/%3E%3Cellipse cx='50' cy='56' rx='26' ry='21' fill='%23F4D58D'/%3E%3Crect x='26' y='44' width='20' height='13' rx='4' fill='%23081931' stroke='%23F5B82E' stroke-width='2.5'/%3E%3Crect x='54' y='44' width='20' height='13' rx='4' fill='%23081931' stroke='%23F5B82E' stroke-width='2.5'/%3E%3Cpath d='M46 49h8' stroke='%23F5B82E' stroke-width='3'/%3E%3Cpath d='M28 36c0-13 44-13 44 0' fill='%230B2242' stroke='%23F5B82E' stroke-width='3'/%3E%3C/svg%3E" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            capy: {
+              navy: '#081931',
+              navyLight: '#0F294E',
+              navyMid: '#173A6B',
+              gold: '#F5B82E',
+              goldDark: '#D49412',
+              goldLight: '#FDE68A',
+              cream: '#FFFBEB',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    body {
+      background-color: #f1f5f9;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-entry {
+      animation: fadeSlideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-amber-200 selection:text-slate-900">
+
+  <!-- Barra Superior Oficial DS Capivara -->
+  <header class="sticky top-0 z-30 bg-capy-navy border-b-2 border-capy-gold/80 shadow-md text-white">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-18 py-2.5 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <!-- Escudo DS Capivara Vetorial -->
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-b from-capy-navyLight to-capy-navy border-2 border-capy-gold flex items-center justify-center shadow-md shrink-0 overflow-hidden p-0.5">
+          <svg viewBox="0 0 120 120" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" aria-label="Logo DS Capivara">
+            <circle cx="60" cy="54" r="46" fill="#081931" stroke="#F5B82E" stroke-width="5"/>
+            <circle cx="60" cy="54" r="39" fill="none" stroke="#FFFFFF" stroke-width="1.5" stroke-dasharray="14 6"/>
+            <ellipse cx="35" cy="31" rx="7" ry="9" transform="rotate(-25 35 31)" fill="#F4D58D" stroke="#081931" stroke-width="2.5"/>
+            <ellipse cx="83" cy="31" rx="7" ry="9" transform="rotate(25 83 31)" fill="#F4D58D" stroke="#081931" stroke-width="2.5"/>
+            <path d="M35 32 C35 12, 85 12, 85 32 Z" fill="#0F294E" stroke="#F5B82E" stroke-width="2.5"/>
+            <rect x="49" y="21" width="22" height="7" rx="3" fill="#F5B82E"/>
+            <circle cx="54" cy="24.5" r="1.3" fill="#081931"/>
+            <circle cx="60" cy="24.5" r="1.3" fill="#081931"/>
+            <circle cx="66" cy="24.5" r="1.3" fill="#081931"/>
+            <path d="M32 54 C32 34, 88 34, 88 54 C90 72, 78 82, 60 82 C42 82, 30 72, 32 54 Z" fill="#F4D58D" stroke="#081931" stroke-width="2.5"/>
+            <ellipse cx="76" cy="60" rx="11" ry="8" fill="#E9C46A"/>
+            <circle cx="79" cy="57" r="2.3" fill="#081931"/>
+            <path d="M72 67 Q79 71 85 66" fill="none" stroke="#081931" stroke-width="2.3" stroke-linecap="round"/>
+            <path d="M40 65 L52 63 M40 70 L52 68" stroke="#081931" stroke-width="2" stroke-linecap="round"/>
+            <rect x="33" y="42" width="24" height="15" rx="5" fill="#081931" stroke="#F5B82E" stroke-width="2.5"/>
+            <rect x="63" y="42" width="24" height="15" rx="5" fill="#081931" stroke="#F5B82E" stroke-width="2.5"/>
+            <line x1="57" y1="48" x2="63" y2="48" stroke="#F5B82E" stroke-width="3"/>
+            <line x1="38" y1="53" x2="45" y2="45" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"/>
+            <line x1="68" y1="53" x2="75" y2="45" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"/>
+            <polygon points="10,82 110,75 106,96 14,103" fill="#081931" stroke="#F5B82E" stroke-width="2.5"/>
+            <text x="60" y="93" text-anchor="middle" fill="#FFFFFF" font-family="sans-serif" font-weight="900" font-size="13.5" letter-spacing="0.6">DS CAPIVARA</text>
+            <polygon points="24,101 96,97 93,111 27,115" fill="#0F294E" stroke="#F5B82E" stroke-width="1.5"/>
+            <text x="60" y="109" text-anchor="middle" fill="#F5B82E" font-family="sans-serif" font-weight="800" font-size="8.5" letter-spacing="0.8">13 ANOS • JARAGUÁ</text>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white leading-tight">
+              Rateio Jantar Capivara
+            </h1>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-capy-gold text-capy-navy">
+              DS Capivara
+            </span>
+          </div>
+          <div class="flex items-center gap-2 mt-0.5">
+            <p class="text-xs text-amber-200/80 font-medium hidden sm:block">
+              Divisão inteligente da quinta-feira
+            </p>
+            <span id="cloud-status-badge" class="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-200">
+              <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+              <span>Conectando nuvem...</span>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navegação de Abas -->
+      <nav class="flex items-center bg-capy-navyLight p-1 rounded-xl border border-white/10" role="tablist">
+        <button
+          id="tab-btn-rateio"
+          onclick="switchTab('rateio')"
+          role="tab"
+          aria-selected="true"
+          class="flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all bg-capy-gold text-capy-navy shadow-sm"
+        >
+          <i data-lucide="calculator" class="w-4 h-4"></i>
+          <span>Jantar de Hoje</span>
+        </button>
+        <button
+          id="tab-btn-caixa"
+          onclick="switchTab('caixa')"
+          role="tab"
+          aria-selected="false"
+          class="flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all text-slate-300 hover:text-white"
+        >
+          <i data-lucide="piggy-bank" class="w-4 h-4 text-capy-gold"></i>
+          <span>Caixa Capivara</span>
+          <span id="nav-caixa-badge" class="ml-1 px-1.5 py-0.5 text-[11px] font-mono font-bold rounded-md bg-capy-gold/20 text-capy-gold border border-capy-gold/30">
+            R$ 0,00
+          </span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Conteúdo Principal -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6">
+
+    <!-- ========================================== -->
+    <!-- ABA 1: RATEIO DO JANTAR                    -->
+    <!-- ========================================== -->
+    <section id="view-rateio" class="space-y-6 animate-entry">
+
+      <!-- Card 1: Configuração do Encontro -->
+      <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 mb-4 border-b border-slate-100">
+          <div class="flex items-center gap-2">
+            <span class="w-6 h-6 rounded-full bg-capy-navy text-capy-gold text-xs font-bold flex items-center justify-center">1</span>
+            <h2 class="text-sm font-bold uppercase tracking-wider text-capy-navy">Configuração do Jantar</h2>
+          </div>
+          <span id="sync-caption" class="text-xs font-medium text-slate-400">Sincronizado em tempo real com a turma</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-end">
+          <!-- Data do Jantar -->
+          <div class="md:col-span-3">
+            <label for="input-date" class="block text-xs font-bold text-slate-600 mb-1.5">
+              Data da Quinta-feira
+            </label>
+            <div class="relative">
+              <input
+                type="date"
+                id="input-date"
+                class="w-full h-11 px-3.5 rounded-xl border border-slate-300 bg-slate-50/70 text-sm font-semibold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-capy-gold focus:border-capy-navy transition-all"
+              />
+            </div>
+          </div>
+
+          <!-- Total de Pessoas -->
+          <div class="md:col-span-4">
+            <label for="input-people" class="block text-xs font-bold text-slate-600 mb-1.5">
+              Total de Pessoas no Jantar
+            </label>
+            <div class="flex items-center gap-2">
+              <button
+                type="button"
+                onclick="adjustPeople(-1)"
+                aria-label="Diminuir 1 pessoa"
+                class="w-11 h-11 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 active:scale-95 flex items-center justify-center text-capy-navy text-xl font-extrabold transition-all shrink-0 select-none"
+              >
+                −
+              </button>
+              <div class="relative flex-1">
+                <input
+                  type="number"
+                  id="input-people"
+                  min="1"
+                  max="200"
+                  value="15"
+                  class="w-full h-11 px-3 rounded-xl border border-slate-300 bg-slate-50/70 text-center font-mono text-lg font-bold text-capy-navy focus:bg-white focus:outline-none focus:ring-2 focus:ring-capy-gold focus:border-capy-navy transition-all"
+                />
+              </div>
+              <button
+                type="button"
+                onclick="adjustPeople(1)"
+                aria-label="Adicionar 1 pessoa"
+                class="w-11 h-11 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 active:scale-95 flex items-center justify-center text-capy-navy text-xl font-extrabold transition-all shrink-0 select-none"
+              >
+                +
+              </button>
+            </div>
+          </div>
+
+          <!-- Qual foi o jantar do dia -->
+          <div class="md:col-span-5">
+            <label for="input-menu" class="block text-xs font-bold text-slate-600 mb-1.5">
+              Qual foi o jantar do dia?
+            </label>
+            <div class="relative">
+              <input
+                type="text"
+                id="input-menu"
+                placeholder="Ex: Churrasco, Costela, Feijoada, Galinhada..."
+                class="w-full h-11 px-3.5 rounded-xl border border-slate-300 bg-slate-50/70 text-sm font-semibold text-slate-800 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-capy-gold focus:border-capy-navy transition-all"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Grade Principal: Lançamentos (Esquerda) + Resultado (Direita) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- Coluna Esquerda (7 cols): Lançamento de Quem Comprou -->
+        <div class="lg:col-span-7 space-y-5">
+          <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5">
+            <div class="flex items-center justify-between gap-2 pb-4 mb-4 border-b border-slate-100">
+              <div class="flex items-center gap-2">
+                <span class="w-6 h-6 rounded-full bg-capy-navy text-capy-gold text-xs font-bold flex items-center justify-center">2</span>
+                <div>
+                  <h2 class="text-sm font-bold uppercase tracking-wider text-capy-navy">Quem fez compras?</h2>
+                </div>
+              </div>
+              <span class="text-xs font-semibold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-full">
+                Só quem gastou
+              </span>
+            </div>
+
+            <!-- Formulário de Adição Rápida -->
+            <form id="form-add-expense" class="space-y-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200/80">
+              <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+                <div class="sm:col-span-5">
+                  <label for="expense-payer" class="block text-[11px] font-bold uppercase tracking-wide text-slate-500 mb-1">
+                    Nome do Comprador
+                  </label>
+                  <input
+                    type="text"
+                    id="expense-payer"
+                    list="payers-datalist"
+                    placeholder="Ex: Leandro"
+                    required
+                    autocomplete="off"
+                    class="w-full h-10 px-3 rounded-lg border border-slate-300 bg-white text-sm font-semibold text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-capy-gold focus:border-capy-navy"
+                  />
+                  <datalist id="payers-datalist"></datalist>
+                </div>
+
+                <div class="sm:col-span-4">
+                  <label for="expense-amount" class="block text-[11px] font-bold uppercase tracking-wide text-slate-500 mb-1">
+                    Valor Gasto (R$)
+                  </label>
+                  <input
+                    type="text"
+                    inputmode="decimal"
+                    id="expense-amount"
+                    placeholder="0,00"
+                    required
+                    autocomplete="off"
+                    class="w-full h-10 px-3 rounded-lg border border-slate-300 bg-white font-mono text-sm font-bold text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-capy-gold focus:border-capy-navy"
+                  />
+                </div>
+
+                <div class="sm:col-span-3 flex items-end">
+                  <button
+                    type="submit"
+                    class="w-full h-10 px-4 rounded-lg bg-capy-navy hover:bg-capy-navyLight active:scale-[0.98] text-capy-gold font-bold text-sm flex items-center justify-center gap-1.5 shadow-sm transition-all border border-capy-gold/40"
+                  >
+                    <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                    <span>Lançar</span>
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <input
+                  type="text"
+                  id="expense-note"
+                  placeholder="Descrição opcional (ex: Picanha, Carvão, Cerveja, Gelo...)"
+                  autocomplete="off"
+                  class="w-full h-9 px-3 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-capy-gold focus:border-capy-navy"
+                />
+              </div>
+            </form>
+
+            <!-- Chips de Atalho para Compradores Já Lançados -->
+            <div id="quick-payers-bar" class="hidden mt-3 flex flex-wrap items-center gap-1.5">
+              <span class="text-[11px] font-semibold text-slate-400 mr-1">Lançar mais para:</span>
+              <div id="quick-payers-list" class="flex flex-wrap gap-1.5"></div>
+            </div>
+
+            <!-- Lista de Notas Lançadas -->
+            <div class="mt-4">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold text-slate-500">
+                  Notas Lançadas (<span id="expenses-count">0</span>)
+                </span>
+                <button
+                  type="button"
+                  id="btn-clear-expenses"
+                  onclick="clearCurrentExpenses()"
+                  class="hidden text-xs font-semibold text-rose-600 hover:text-rose-700 hover:underline"
+                >
+                  Limpar notas de hoje
+                </button>
+              </div>
+
+              <div id="expenses-empty" class="py-8 px-4 text-center border-2 border-dashed border-slate-200 rounded-xl bg-slate-50/50">
+                <div class="w-10 h-10 rounded-full bg-amber-50 text-capy-navy border border-amber-200 flex items-center justify-center mx-auto mb-2">
+                  <i data-lucide="receipt" class="w-5 h-5"></i>
+                </div>
+                <p class="text-sm font-semibold text-slate-700">Nenhum gasto lançado ainda</p>
+                <p class="text-xs text-slate-500 mt-0.5 max-w-xs mx-auto">
+                  Lance apenas o valor de quem comprou algo. Os demais participantes serão calculados automaticamente.
+                </p>
+              </div>
+
+              <ul id="expenses-list" class="space-y-2 max-h-[340px] overflow-y-auto custom-scroll pr-0.5"></ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- Coluna Direita (5 cols): Resumo do Fechamento -->
+        <div class="lg:col-span-5 space-y-5">
+
+          <!-- Card Principal de Valor por Pessoa -->
+          <div class="bg-capy-navy rounded-2xl text-white shadow-lg overflow-hidden border-2 border-capy-gold/70">
+            <div class="p-5 sm:p-6 bg-gradient-to-br from-capy-navy via-capy-navyLight to-capy-navy">
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-capy-gold">
+                  <i data-lucide="coins" class="w-4 h-4"></i>
+                  Cota Individual Arredondada
+                </span>
+                <span id="summary-people-pill" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-white/10 text-amber-100 border border-white/10">
+                  15 pessoas
+                </span>
+              </div>
+
+              <div class="flex items-baseline gap-2">
+                <span id="summary-per-person-total" class="font-mono text-4xl sm:text-5xl font-extrabold tracking-tight text-white">
+                  R$ 0,00
+                </span>
+              </div>
+
+              <p id="summary-breakdown-text" class="mt-2 text-xs text-amber-100/80 font-medium">
+                Lance os gastos para calcular a cota
+              </p>
+
+              <!-- Grid de Totais do Dia -->
+              <div class="mt-5 pt-4 border-t border-white/15 grid grid-cols-2 gap-3">
+                <div class="bg-white/5 rounded-xl p-3 border border-white/10">
+                  <span class="block text-[11px] font-semibold text-slate-300">Total Gasto no Jantar</span>
+                  <span id="summary-total-spent" class="font-mono text-base sm:text-lg font-bold text-white mt-0.5 block">
+                    R$ 0,00
+                  </span>
+                </div>
+                <div class="bg-capy-gold/15 rounded-xl p-3 border border-capy-gold/40">
+                  <span class="block text-[11px] font-semibold text-capy-gold">Arrecadado p/ Caixa</span>
+                  <span id="summary-caixa-day" class="font-mono text-base sm:text-lg font-bold text-capy-gold mt-0.5 block">
+                    + R$ 0,00
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Barra de Continuidade do Caixa -->
+            <div class="bg-black/40 px-5 py-3.5 border-t border-capy-gold/30 flex items-center justify-between gap-2 text-xs">
+              <div>
+                <span class="text-slate-300 block">Saldo anterior: <strong id="summary-prev-caixa" class="font-mono text-white">R$ 0,00</strong></span>
+                <span class="text-capy-gold font-bold block mt-0.5">Novo saldo do Caixa: <strong id="summary-next-caixa" class="font-mono text-sm">R$ 0,00</strong></span>
+              </div>
+              <button
+                type="button"
+                onclick="switchTab('caixa')"
+                class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-amber-200 font-semibold transition-colors shrink-0"
+              >
+                Ver Caixa
+              </button>
+            </div>
+          </div>
+
+          <!-- Card de Acerto de Contas (Quem Recebe / Quem Paga) -->
+          <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5">
+            <div class="flex items-center justify-between mb-3">
+              <div class="flex items-center gap-2">
+                <span class="w-6 h-6 rounded-full bg-capy-navy text-capy-gold text-xs font-bold flex items-center justify-center">3</span>
+                <h3 class="text-sm font-bold uppercase tracking-wider text-capy-navy">Acerto de Contas</h3>
+              </div>
+            </div>
+
+            <div id="settlement-container" class="space-y-2.5 text-sm">
+              <p class="text-xs text-slate-400 italic py-2">Adicione os gastos ao lado para ver quanto cada comprador recebe de volta.</p>
+            </div>
+
+            <!-- Prova Real Matemática -->
+            <div id="audit-box" class="hidden mt-4 pt-3 border-t border-slate-100 text-[11px] text-slate-500 flex items-center justify-between">
+              <span>Prova real (Arrecadado − Reembolsos):</span>
+              <span id="audit-value" class="font-mono font-bold text-emerald-700">R$ 0,00</span>
+            </div>
+
+            <!-- Botões de Ação -->
+            <div class="mt-5 pt-4 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                onclick="copyWhatsAppSummary()"
+                class="w-full h-11 px-4 rounded-xl border-2 border-capy-navy/20 bg-slate-50 hover:bg-slate-100 active:scale-[0.98] text-capy-navy font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all"
+              >
+                <i data-lucide="share-2" class="w-4 h-4 text-capy-navy"></i>
+                <span>Copiar WhatsApp</span>
+              </button>
+
+              <button
+                type="button"
+                id="btn-close-dinner"
+                onclick="closeDinnerAndSaveToCaixa()"
+                class="w-full h-11 px-4 rounded-xl bg-capy-gold hover:bg-amber-400 active:scale-[0.98] text-capy-navy font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-sm transition-all"
+              >
+                <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                <span>Fechar Jantar</span>
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- ABA 2: CAIXA DA TURMA & HISTÓRICO          -->
+    <!-- ========================================== -->
+    <section id="view-caixa" class="hidden space-y-6 animate-entry">
+
+      <!-- Banner de Saldo Acumulado -->
+      <div class="bg-gradient-to-br from-capy-navy via-capy-navyLight to-capy-navy rounded-2xl p-6 sm:p-8 text-white shadow-lg border-2 border-capy-gold/70 relative overflow-hidden">
+        <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div class="flex items-start sm:items-center gap-4">
+            <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-capy-navy border-2 border-capy-gold p-1 shrink-0 hidden sm:flex items-center justify-center shadow-md">
+              <svg viewBox="0 0 120 120" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <circle cx="60" cy="54" r="46" fill="#081931" stroke="#F5B82E" stroke-width="5"/>
+                <path d="M35 32 C35 12, 85 12, 85 32 Z" fill="#0F294E" stroke="#F5B82E" stroke-width="2.5"/>
+                <path d="M32 54 C32 34, 88 34, 88 54 C90 72, 78 82, 60 82 C42 82, 30 72, 32 54 Z" fill="#F4D58D"/>
+                <rect x="33" y="42" width="24" height="15" rx="5" fill="#081931" stroke="#F5B82E" stroke-width="2.5"/>
+                <rect x="63" y="42" width="24" height="15" rx="5" fill="#081931" stroke="#F5B82E" stroke-width="2.5"/>
+                <line x1="57" y1="48" x2="63" y2="48" stroke="#F5B82E" stroke-width="3"/>
+                <polygon points="10,82 110,75 106,96 14,103" fill="#081931" stroke="#F5B82E" stroke-width="2.5"/>
+                <text x="60" y="93" text-anchor="middle" fill="#FFFFFF" font-family="sans-serif" font-weight="900" font-size="13.5">DS CAPIVARA</text>
+              </svg>
+            </div>
+            <div>
+              <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-capy-gold/20 border border-capy-gold/40 text-capy-gold text-xs font-extrabold uppercase tracking-wider mb-2">
+                <i data-lucide="vault" class="w-3.5 h-3.5"></i>
+                Caixa Acumulado DS Capivara
+              </div>
+              <div id="caixa-total-balance" class="font-mono text-4xl sm:text-5xl font-extrabold tracking-tight text-white">
+                R$ 0,00
+              </div>
+              <p id="caixa-stats-subtitle" class="text-xs sm:text-sm text-amber-100/80 mt-1.5 font-medium">
+                0 quintas-feiras registradas no histórico
+              </p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-2.5">
+            <button
+              type="button"
+              onclick="toggleCaixaManualForm('withdraw')"
+              class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white font-semibold text-xs sm:text-sm flex items-center gap-2 transition-all"
+            >
+              <i data-lucide="minus-circle" class="w-4 h-4 text-rose-300"></i>
+              <span>Registrar Retirada</span>
+            </button>
+            <button
+              type="button"
+              onclick="toggleCaixaManualForm('deposit')"
+              class="px-4 py-2.5 rounded-xl bg-capy-gold hover:bg-amber-400 text-capy-navy font-extrabold text-xs sm:text-sm flex items-center gap-2 transition-all shadow-sm"
+            >
+              <i data-lucide="plus-circle" class="w-4 h-4"></i>
+              <span>Ajuste / Saldo Inicial</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Formulário Oculto de Movimentação Manual no Caixa -->
+      <div id="caixa-manual-card" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm p-5 animate-entry">
+        <div class="flex items-center justify-between mb-3">
+          <h3 id="caixa-manual-title" class="text-sm font-bold text-capy-navy">Registrar Movimentação no Caixa</h3>
+          <button type="button" onclick="closeCaixaManualForm()" class="text-slate-400 hover:text-slate-600">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+        <form id="form-caixa-manual" class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+          <input type="hidden" id="manual-type" value="withdraw" />
+          <div class="sm:col-span-3">
+            <label class="block text-xs font-bold text-slate-600 mb-1">Data</label>
+            <input type="date" id="manual-date" required class="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm font-semibold" />
+          </div>
+          <div class="sm:col-span-3">
+            <label class="block text-xs font-bold text-slate-600 mb-1">Valor (R$)</label>
+            <input type="text" inputmode="decimal" id="manual-amount" placeholder="0,00" required class="w-full h-10 px-3 rounded-lg border border-slate-300 font-mono text-sm font-bold" />
+          </div>
+          <div class="sm:col-span-4">
+            <label class="block text-xs font-bold text-slate-600 mb-1">Motivo</label>
+            <input type="text" id="manual-reason" placeholder="Ex: Compra de churrasqueira / Saldo anterior" required class="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm" />
+          </div>
+          <div class="sm:col-span-2">
+            <button type="submit" id="manual-submit-btn" class="w-full h-10 px-4 rounded-lg bg-capy-navy text-capy-gold font-bold text-sm hover:bg-capy-navyLight transition-colors">
+              Salvar
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Linha do Tempo Cumulativa das Quintas-feiras -->
+      <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
+        <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base font-bold text-capy-navy">Histórico e Evolução do Caixa</h2>
+            <p class="text-xs text-slate-500 mt-0.5">
+              Cada jantar soma automaticamente a sobra do arredondamento ao saldo acumulado das quintas anteriores.
+            </p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              onclick="exportBackupJSON()"
+              class="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-600 flex items-center gap-1.5"
+              title="Baixar cópia de segurança dos dados"
+            >
+              <i data-lucide="download" class="w-3.5 h-3.5"></i>
+              <span>Backup</span>
+            </button>
+            <label class="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-600 flex items-center gap-1.5 cursor-pointer" title="Restaurar cópia de segurança">
+              <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+              <span>Restaurar</span>
+              <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden" />
+            </label>
+          </div>
+        </div>
+
+        <div id="history-empty" class="p-10 text-center">
+          <div class="w-12 h-12 rounded-full bg-amber-50 text-capy-navy border border-amber-200 flex items-center justify-center mx-auto mb-3">
+            <i data-lucide="calendar-clock" class="w-6 h-6"></i>
+          </div>
+          <h3 class="text-sm font-bold text-slate-800">Nenhuma quinta-feira fechada ainda</h3>
+          <p class="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
+            Quando terminar de lançar os gastos na aba <strong>Jantar de Hoje</strong>, clique em <strong>Fechar Jantar</strong> para registrar a data e somar o valor ao Caixa Capivara.
+          </p>
+        </div>
+
+        <div id="history-list" class="divide-y divide-slate-100"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Toast de Notificação -->
+  <div
+    id="toast"
+    class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-200"
+  >
+    <div id="toast-inner" class="bg-capy-navy text-white border border-capy-gold/50 px-4 py-2.5 rounded-xl shadow-xl text-xs sm:text-sm font-semibold flex items-center gap-2">
+      <i data-lucide="check-circle" class="w-4 h-4 text-capy-gold shrink-0"></i>
+      <span id="toast-message">Ação concluída</span>
+    </div>
+  </div>
+
+  <!-- Firebase SDK (Cloud Firestore em tempo real) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+    import { getFirestore, doc, onSnapshot, setDoc } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDPfe1DMunfB8sgbTsw-0kR9nyGQ-UA6bo",
+      authDomain: "rateio-jantar-capivara.firebaseapp.com",
+      projectId: "rateio-jantar-capivara",
+      storageBucket: "rateio-jantar-capivara.firebasestorage.app",
+      messagingSenderId: "597450710600",
+      appId: "1:597450710600:web:5269b56918de75ac20427d"
+    };
+
+    const statusBadge = document.getElementById("cloud-status-badge");
+
+    try {
+      const app = initializeApp(firebaseConfig);
+      const db = getFirestore(app);
+      const sharedDocRef = doc(db, "capivara_app", "estado_turma");
+
+      onSnapshot(sharedDocRef, (snapshot) => {
+        if (snapshot.exists()) {
+          const remoteData = snapshot.data();
+          if (remoteData && remoteData.stateJson) {
+            window.applyRemoteState(JSON.parse(remoteData.stateJson));
+          }
+        } else {
+          window.pushStateToCloud(window.getAppState());
+        }
+        statusBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span><span class="text-emerald-300">Online • Tempo Real</span>`;
+      }, (err) => {
+        console.error("Erro Firestore:", err);
+        statusBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-rose-400"></span><span class="text-rose-300">Erro de permissão/rede</span>`;
+      });
+
+      window.pushStateToCloud = async (stateObj) => {
+        try {
+          await setDoc(sharedDocRef, {
+            stateJson: JSON.stringify(stateObj),
+            updatedAt: Date.now()
+          });
+        } catch (e) {
+          console.error("Erro ao gravar na nuvem:", e);
+        }
+      };
+    } catch (e) {
+      console.error("Falha ao iniciar Firebase:", e);
+      statusBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-rose-400"></span><span class="text-rose-300">Erro ao conectar Firebase</span>`;
+    }
+  </script>
+
+  <script>
+    // =========================================================
+    // ESTADO E PERSISTÊNCIA (NUVEM + CACHE LOCAL)
+    // =========================================================
+    const STORAGE_KEY = 'rateio_jantar_capivara_v3';
+    window.pushStateToCloud = null;
+
+    function getTodayISO() {
+      const now = new Date();
+      const offset = now.getTimezoneOffset() * 60000;
+      return new Date(now.getTime() - offset).toISOString().split('T')[0];
+    }
+
+    const defaultState = {
+      draft: {
+        date: getTodayISO(),
+        peopleCount: 15,
+        menu: '',
+        expenses: []
+      },
+      history: []
+    };
+
+    let appState = loadState();
+    window.getAppState = () => appState;
+
+    function normalizeState(parsed) {
+      return {
+        draft: {
+          date: parsed?.draft?.date || getTodayISO(),
+          peopleCount: Math.max(1, parseInt(parsed?.draft?.peopleCount, 10) || 15),
+          menu: parsed?.draft?.menu || '',
+          expenses: Array.isArray(parsed?.draft?.expenses) ? parsed.draft.expenses : []
+        },
+        history: Array.isArray(parsed?.history) ? parsed.history : []
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(defaultState));
+        return normalizeState(JSON.parse(raw));
+      } catch (e) {
+        console.error('Erro ao carregar dados:', e);
+        return JSON.parse(JSON.stringify(defaultState));
+      }
+    }
+
+    function persistState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        console.error('Erro ao salvar cache local:', e);
+      }
+      if (typeof window.pushStateToCloud === 'function') {
+        window.pushStateToCloud(appState);
+      }
+    }
+
+    window.applyRemoteState = function (remoteParsed) {
+      const normalized = normalizeState(remoteParsed);
+      if (JSON.stringify(normalized) !== JSON.stringify(appState)) {
+        appState = normalized;
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        } catch (e) {}
+        renderAll();
+      }
+    };
+
+    // =========================================================
+    // UTILITÁRIOS DE MOEDA, ARREDONDAMENTO E DATA
+    // =========================================================
+    function formatBRL(value) {
+      const safe = Math.abs(value) < 0.005 ? 0 : value;
+      return safe.toLocaleString('pt-BR', {
+        style: 'currency',
+        currency: 'BRL'
+      });
+    }
+
+    function parseBRLInput(str) {
+      if (typeof str === 'number') return str;
+      if (!str) return NaN;
+      let cleaned = String(str).trim().replace(/[R$\s]/g, '');
+      if (cleaned.includes(',') && cleaned.includes('.')) {
+        cleaned = cleaned.replace(/\./g, '').replace(',', '.');
+      } else if (cleaned.includes(',')) {
+        cleaned = cleaned.replace(',', '.');
+      }
+      const num = parseFloat(cleaned);
+      return isNaN(num) ? NaN : Math.round(num * 100) / 100;
+    }
+
+    function formatDateBR(isoDate) {
+      if (!isoDate || !isoDate.includes('-')) return isoDate || '';
+      const [y, m, d] = isoDate.split('-');
+      return `${d}/${m}/${y}`;
+    }
+
+    function escapeHTML(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function roundUpWithMinimumMargin(rawValue) {
+      const cents = Math.round(rawValue * 100);
+      if (cents <= 0) return 0;
+
+      const stepCents = 500;
+      const minMarginCents = 100;
+
+      let candidateCents = Math.ceil(cents / stepCents) * stepCents;
+      if (candidateCents - cents < minMarginCents) {
+        candidateCents += stepCents;
+      }
+
+      return candidateCents / 100;
+    }
+
+    // =========================================================
+    // CÁLCULOS CENTRAIS DO RATEIO E DO CAIXA CUMULATIVO
+    // =========================================================
+    function getComputedTimeline() {
+      const sorted = [...appState.history].sort((a, b) => {
+        if (a.date !== b.date) return a.date.localeCompare(b.date);
+        return (a.createdAt || 0) - (b.createdAt || 0);
+      });
+
+      let runningBalance = 0;
+      return sorted.map((entry) => {
+        const previousBalance = Math.round(runningBalance * 100) / 100;
+        const delta = Math.round((entry.caixaDelta || 0) * 100) / 100;
+        runningBalance = Math.round((previousBalance + delta) * 100) / 100;
+        return {
+          ...entry,
+          previousBalance,
+          runningBalance
+        };
+      });
+    }
+
+    function getCurrentCaixaBalance() {
+      const timeline = getComputedTimeline();
+      if (timeline.length === 0) return 0;
+      return timeline[timeline.length - 1].runningBalance;
+    }
+
+    function calculateCurrentDinner() {
+      const people = Math.max(1, parseInt(appState.draft.peopleCount, 10) || 1);
+      const expenses = appState.draft.expenses;
+
+      const totalSpent = expenses.reduce((acc, item) => acc + item.amount, 0);
+      const exactFoodPerPerson = totalSpent / people;
+
+      const roundedPerPerson = totalSpent > 0 ? roundUpWithMinimumMargin(exactFoodPerPerson) : 0;
+      const caixaPerPerson = Math.max(0, roundedPerPerson - exactFoodPerPerson);
+
+      const totalCollected = roundedPerPerson * people;
+      const totalCaixaDay = Math.max(0, totalCollected - totalSpent);
+
+      const payersMap = new Map();
+      expenses.forEach((exp) => {
+        const cleanName = exp.payer.trim();
+        const key = cleanName.toLowerCase();
+        if (!payersMap.has(key)) {
+          payersMap.set(key, {
+            name: cleanName,
+            totalPaid: 0,
+            itemsCount: 0
+          });
+        }
+        const entry = payersMap.get(key);
+        entry.totalPaid += exp.amount;
+        entry.itemsCount += 1;
+      });
+
+      const payers = Array.from(payersMap.values()).map((p) => {
+        const netBalance = p.totalPaid - roundedPerPerson;
+        return {
+          ...p,
+          netBalance
+        };
+      });
+
+      payers.sort((a, b) => b.netBalance - a.netBalance);
+
+      const nonPayersCount = Math.max(0, people - payers.length);
+
+      return {
+        people,
+        totalSpent,
+        exactFoodPerPerson,
+        caixaPerPerson,
+        roundedPerPerson,
+        totalCollected,
+        totalCaixaDay,
+        payers,
+        nonPayersCount
+      };
+    }
+
+    // =========================================================
+    // RENDERIZAÇÃO DA INTERFACE
+    // =========================================================
+    function renderAll() {
+      const calc = calculateCurrentDinner();
+      const currentCaixa = getCurrentCaixaBalance();
+      const nextCaixa = Math.round((currentCaixa + calc.totalCaixaDay) * 100) / 100;
+
+      const dateInput = document.getElementById('input-date');
+      const peopleInput = document.getElementById('input-people');
+      const menuInput = document.getElementById('input-menu');
+      if (dateInput.value !== appState.draft.date) dateInput.value = appState.draft.date;
+      if (parseInt(peopleInput.value, 10) !== calc.people) peopleInput.value = calc.people;
+      if (document.activeElement !== menuInput && menuInput.value !== (appState.draft.menu || '')) {
+        menuInput.value = appState.draft.menu || '';
+      }
+
+      document.getElementById('nav-caixa-badge').textContent = formatBRL(currentCaixa);
+
+      const listEl = document.getElementById('expenses-list');
+      const emptyEl = document.getElementById('expenses-empty');
+      const countEl = document.getElementById('expenses-count');
+      const clearBtn = document.getElementById('btn-clear-expenses');
+
+      countEl.textContent = appState.draft.expenses.length;
+
+      if (appState.draft.expenses.length === 0) {
+        emptyEl.classList.remove('hidden');
+        listEl.innerHTML = '';
+        clearBtn.classList.add('hidden');
+      } else {
+        emptyEl.classList.add('hidden');
+        clearBtn.classList.remove('hidden');
+
+        listEl.innerHTML = appState.draft.expenses
+          .map((item) => {
+            const noteHtml = item.note
+              ? `<span class="text-xs text-slate-500 block truncate">${escapeHTML(item.note)}</span>`
+              : '';
+            return `
+              <li class="flex items-center justify-between gap-3 p-3 rounded-xl border border-slate-200/80 bg-white hover:border-amber-300 transition-colors">
+                <div class="flex items-center gap-3 min-w-0">
+                  <div class="w-9 h-9 rounded-lg bg-capy-navy text-capy-gold font-extrabold text-xs flex items-center justify-center shrink-0 uppercase">
+                    ${escapeHTML(item.payer.trim().slice(0, 2))}
+                  </div>
+                  <div class="min-w-0">
+                    <span class="text-sm font-bold text-slate-800 block truncate">${escapeHTML(item.payer)}</span>
+                    ${noteHtml}
+                  </div>
+                </div>
+                <div class="flex items-center gap-2.5 shrink-0">
+                  <span class="font-mono text-sm font-bold text-slate-900 bg-slate-100 px-2.5 py-1 rounded-lg">
+                    ${formatBRL(item.amount)}
+                  </span>
+                  <button
+                    type="button"
+                    onclick="removeExpense('${item.id}')"
+                    aria-label="Remover lançamento"
+                    class="w-8 h-8 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 flex items-center justify-center transition-colors"
+                  >
+                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                  </button>
+                </div>
+              </li>
+            `;
+          })
+          .join('');
+      }
+
+      const quickBar = document.getElementById('quick-payers-bar');
+      const quickList = document.getElementById('quick-payers-list');
+      const datalist = document.getElementById('payers-datalist');
+
+      const allKnownNames = new Set(calc.payers.map((p) => p.name));
+      appState.history.forEach((h) => {
+        if (Array.isArray(h.payersSummary)) {
+          h.payersSummary.forEach((p) => allKnownNames.add(p.name));
+        }
+      });
+
+      datalist.innerHTML = Array.from(allKnownNames)
+        .map((name) => `<option value="${escapeHTML(name)}"></option>`)
+        .join('');
+
+      if (calc.payers.length > 0) {
+        quickBar.classList.remove('hidden');
+        quickList.innerHTML = calc.payers
+          .map(
+            (p) => `
+            <button
+              type="button"
+              onclick="prefillPayer('${escapeHTML(p.name)}')"
+              class="px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 hover:bg-amber-100 text-capy-navy border border-amber-200 transition-colors"
+            >
+              + ${escapeHTML(p.name)}
+            </button>
+          `
+          )
+          .join('');
+      } else {
+        quickBar.classList.add('hidden');
+      }
+
+      document.getElementById('summary-people-pill').textContent =
+        `${calc.people} ${calc.people === 1 ? 'pessoa' : 'pessoas'}`;
+      document.getElementById('summary-per-person-total').textContent = formatBRL(calc.roundedPerPerson);
+
+      if (calc.totalSpent > 0) {
+        document.getElementById('summary-breakdown-text').innerHTML =
+          `Custo real: <strong class="text-white font-mono">${formatBRL(calc.exactFoodPerPerson)}</strong> + <strong class="text-capy-gold font-mono">${formatBRL(calc.caixaPerPerson)}</strong> p/ o caixa`;
+      } else {
+        document.getElementById('summary-breakdown-text').textContent =
+          `Lance os gastos para calcular a cota`;
+      }
+
+      document.getElementById('summary-total-spent').textContent = formatBRL(calc.totalSpent);
+      document.getElementById('summary-caixa-day').textContent = `+ ${formatBRL(calc.totalCaixaDay)}`;
+      document.getElementById('summary-prev-caixa').textContent = formatBRL(currentCaixa);
+      document.getElementById('summary-next-caixa').textContent = formatBRL(nextCaixa);
+
+      const settlementEl = document.getElementById('settlement-container');
+      const auditBox = document.getElementById('audit-box');
+
+      if (calc.totalSpent === 0) {
+        settlementEl.innerHTML = `
+          <p class="text-xs text-slate-400 italic py-2">
+            Lance os gastos ao lado para ver quem recebe reembolso e quanto os demais pagam.
+          </p>
+        `;
+        auditBox.classList.add('hidden');
+      } else {
+        let rowsHtml = '';
+
+        calc.payers.forEach((p) => {
+          if (p.netBalance > 0.005) {
+            rowsHtml += `
+              <div class="flex items-center justify-between p-2.5 rounded-xl bg-emerald-50/90 border border-emerald-200/80">
+                <div>
+                  <span class="font-bold text-slate-800 text-xs sm:text-sm block">${escapeHTML(p.name)}</span>
+                  <span class="text-[11px] text-slate-500">Gastou ${formatBRL(p.totalPaid)} − Cota ${formatBRL(calc.roundedPerPerson)}</span>
+                </div>
+                <div class="text-right">
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-700 block">Recebe de volta</span>
+                  <span class="font-mono text-sm font-extrabold text-emerald-700">${formatBRL(p.netBalance)}</span>
+                </div>
+              </div>
+            `;
+          } else if (p.netBalance < -0.005) {
+            rowsHtml += `
+              <div class="flex items-center justify-between p-2.5 rounded-xl bg-amber-50/90 border border-amber-200/80">
+                <div>
+                  <span class="font-bold text-slate-800 text-xs sm:text-sm block">${escapeHTML(p.name)}</span>
+                  <span class="text-[11px] text-slate-500">Gastou ${formatBRL(p.totalPaid)} − Cota ${formatBRL(calc.roundedPerPerson)}</span>
+                </div>
+                <div class="text-right">
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-amber-800 block">Completa no Pix</span>
+                  <span class="font-mono text-sm font-extrabold text-amber-800">${formatBRL(Math.abs(p.netBalance))}</span>
+                </div>
+              </div>
+            `;
+          } else {
+            rowsHtml += `
+              <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                <div>
+                  <span class="font-bold text-slate-800 text-xs sm:text-sm block">${escapeHTML(p.name)}</span>
+                  <span class="text-[11px] text-slate-500">Gastou exatamente o valor da cota</span>
+                </div>
+                <span class="text-xs font-bold text-slate-600 bg-slate-200/70 px-2.5 py-1 rounded-lg">Quitado (R$ 0,00)</span>
+              </div>
+            `;
+          }
+        });
+
+        if (calc.nonPayersCount > 0) {
+          rowsHtml += `
+            <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-lg bg-capy-navy text-capy-gold font-bold text-xs flex items-center justify-center shrink-0">
+                  ${calc.nonPayersCount}x
+                </div>
+                <div>
+                  <span class="font-bold text-slate-800 text-xs sm:text-sm block">
+                    Demais ${calc.nonPayersCount} ${calc.nonPayersCount === 1 ? 'participante' : 'participantes'}
+                  </span>
+                  <span class="text-[11px] text-slate-500">Não fizeram compras hoje</span>
+                </div>
+              </div>
+              <div class="text-right">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">Cada um paga</span>
+                <span class="font-mono text-sm font-extrabold text-capy-navy">${formatBRL(calc.roundedPerPerson)}</span>
+              </div>
+            </div>
+          `;
+        }
+
+        settlementEl.innerHTML = rowsHtml;
+
+        const nonPayersTotal = calc.nonPayersCount * calc.roundedPerPerson;
+        const payersToPayTotal = calc.payers
+          .filter((p) => p.netBalance < -0.005)
+          .reduce((acc, p) => acc + Math.abs(p.netBalance), 0);
+        const totalIncoming = nonPayersTotal + payersToPayTotal;
+        const totalReimbursements = calc.payers
+          .filter((p) => p.netBalance > 0.005)
+          .reduce((acc, p) => acc + p.netBalance, 0);
+        const netCaixaCheck = totalIncoming - totalReimbursements;
+
+        auditBox.classList.remove('hidden');
+        document.getElementById('audit-value').textContent =
+          `${formatBRL(totalIncoming)} − ${formatBRL(totalReimbursements)} = ${formatBRL(netCaixaCheck)}`;
+      }
+
+      renderCaixaHistory();
+
+      if (window.lucide) {
+        lucide.createIcons();
+      }
+    }
+
+    function renderCaixaHistory() {
+      const timeline = getComputedTimeline();
+      const currentBalance = timeline.length > 0 ? timeline[timeline.length - 1].runningBalance : 0;
+
+      document.getElementById('caixa-total-balance').textContent = formatBRL(currentBalance);
+
+      const dinnersCount = timeline.filter((t) => t.type === 'dinner').length;
+      document.getElementById('caixa-stats-subtitle').textContent =
+        `${dinnersCount} ${dinnersCount === 1 ? 'quinta-feira registrada' : 'quintas-feiras registradas'} no histórico acumulado`;
+
+      const emptyEl = document.getElementById('history-empty');
+      const listEl = document.getElementById('history-list');
+
+      if (timeline.length === 0) {
+        emptyEl.classList.remove('hidden');
+        listEl.innerHTML = '';
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+
+      const reversed = [...timeline].reverse();
+
+      listEl.innerHTML = reversed
+        .map((item) => {
+          const isDinner = item.type === 'dinner';
+          const isPositive = item.caixaDelta >= 0;
+
+          const badgeHtml = isDinner
+            ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-100 text-capy-navy">
+                 Jantar • ${item.peopleCount} pessoas
+               </span>`
+            : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold ${
+                 isPositive ? 'bg-blue-50 text-blue-700' : 'bg-rose-50 text-rose-700'
+               }">
+                 ${isPositive ? 'Depósito / Ajuste' : 'Retirada do Caixa'}
+               </span>`;
+
+          const menuBadgeHtml = isDinner && item.menu
+            ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-700">
+                 🍽️ ${escapeHTML(item.menu)}
+               </span>`
+            : '';
+
+          const detailsHtml = isDinner
+            ? `<p class="text-xs text-slate-500 mt-1">
+                 Gasto: <strong class="text-slate-700">${formatBRL(item.totalSpent)}</strong> • 
+                 Cota arredondada: <strong class="text-slate-700">${formatBRL(item.perPersonTotal)}</strong>
+                 ${
+                   item.payersSummary && item.payersSummary.length
+                     ? ` • Compras: ${item.payersSummary.map((p) => `${escapeHTML(p.name)} (${formatBRL(p.totalPaid)})`).join(', ')}`
+                     : ''
+                 }
+               </p>`
+            : `<p class="text-xs text-slate-600 mt-1 font-medium">${escapeHTML(item.reason || 'Movimentação manual')}</p>`;
+
+          return `
+            <div class="p-4 sm:p-5 hover:bg-slate-50/70 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div class="space-y-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="font-mono text-sm font-bold text-capy-navy">${formatDateBR(item.date)}</span>
+                  ${badgeHtml}
+                  ${menuBadgeHtml}
+                </div>
+                ${detailsHtml}
+                <div class="text-[11px] text-slate-400 font-medium pt-0.5">
+                  Saldo anterior: <span class="font-mono">${formatBRL(item.previousBalance)}</span>
+                  <span class="mx-1">→</span>
+                  Saldo após o dia: <strong class="font-mono text-capy-navy">${formatBRL(item.runningBalance)}</strong>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between sm:justify-end gap-4 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100">
+                <div class="text-left sm:text-right">
+                  <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                    ${isPositive ? 'Entrada no Caixa' : 'Saída do Caixa'}
+                  </span>
+                  <span class="font-mono text-base font-extrabold ${isPositive ? 'text-emerald-600' : 'text-rose-600'}">
+                    ${isPositive ? '+' : '−'} ${formatBRL(Math.abs(item.caixaDelta))}
+                  </span>
+                </div>
+
+                <button
+                  type="button"
+                  onclick="deleteHistoryEntry('${item.id}')"
+                  title="Excluir registro do histórico"
+                  class="w-8 h-8 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 flex items-center justify-center transition-colors shrink-0"
+                >
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    // =========================================================
+    // AÇÕES DO USUÁRIO
+    // =========================================================
+    function switchTab(tabName) {
+      const rateioView = document.getElementById('view-rateio');
+      const caixaView = document.getElementById('view-caixa');
+      const btnRateio = document.getElementById('tab-btn-rateio');
+      const btnCaixa = document.getElementById('tab-btn-caixa');
+
+      if (tabName === 'rateio') {
+        rateioView.classList.remove('hidden');
+        caixaView.classList.add('hidden');
+        btnRateio.className = 'flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all bg-capy-gold text-capy-navy shadow-sm';
+        btnCaixa.className = 'flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all text-slate-300 hover:text-white';
+      } else {
+        rateioView.classList.add('hidden');
+        caixaView.classList.remove('hidden');
+        btnCaixa.className = 'flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all bg-capy-gold text-capy-navy shadow-sm';
+        btnRateio.className = 'flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all text-slate-300 hover:text-white';
+      }
+      renderAll();
+    }
+
+    function adjustPeople(delta) {
+      const current = parseInt(appState.draft.peopleCount, 10) || 1;
+      appState.draft.peopleCount = Math.max(1, current + delta);
+      persistState();
+      renderAll();
+    }
+
+    function prefillPayer(name) {
+      const payerInput = document.getElementById('expense-payer');
+      const amountInput = document.getElementById('expense-amount');
+      payerInput.value = name;
+      amountInput.focus();
+    }
+
+    function removeExpense(id) {
+      appState.draft.expenses = appState.draft.expenses.filter((e) => e.id !== id);
+      persistState();
+      renderAll();
+      showToast('Lançamento removido');
+    }
+
+    function clearCurrentExpenses() {
+      if (!confirm('Deseja limpar todos os gastos lançados neste rascunho?')) return;
+      appState.draft.expenses = [];
+      persistState();
+      renderAll();
+      showToast('Notas de hoje limpas');
+    }
+
+    function closeDinnerAndSaveToCaixa() {
+      const calc = calculateCurrentDinner();
+
+      if (calc.totalSpent <= 0 && calc.totalCaixaDay <= 0) {
+        showToast('Lance pelo menos um gasto antes de fechar o jantar.');
+        return;
+      }
+
+      const dateStr = appState.draft.date || getTodayISO();
+      const menuStr = (appState.draft.menu || '').trim();
+      const existingIndex = appState.history.findIndex(
+        (h) => h.type === 'dinner' && h.date === dateStr
+      );
+
+      if (existingIndex !== -1) {
+        const overwrite = confirm(
+          `Já existe um jantar registrado na data ${formatDateBR(dateStr)}. Deseja substituir esse registro pelos valores atuais?`
+        );
+        if (!overwrite) return;
+      }
+
+      const record = {
+        id: existingIndex !== -1 ? appState.history[existingIndex].id : 'din_' + Date.now(),
+        type: 'dinner',
+        date: dateStr,
+        menu: menuStr,
+        peopleCount: calc.people,
+        totalSpent: Math.round(calc.totalSpent * 100) / 100,
+        exactFoodPerPerson: Math.round(calc.exactFoodPerPerson * 100) / 100,
+        caixaPerPerson: Math.round(calc.caixaPerPerson * 100) / 100,
+        perPersonTotal: Math.round(calc.roundedPerPerson * 100) / 100,
+        caixaDelta: Math.round(calc.totalCaixaDay * 100) / 100,
+        payersSummary: calc.payers.map((p) => ({
+          name: p.name,
+          totalPaid: Math.round(p.totalPaid * 100) / 100
+        })),
+        createdAt: Date.now()
+      };
+
+      if (existingIndex !== -1) {
+        appState.history[existingIndex] = record;
+      } else {
+        appState.history.push(record);
+      }
+
+      appState.draft.expenses = [];
+      appState.draft.menu = '';
+      appState.draft.date = getTodayISO();
+
+      persistState();
+      renderAll();
+      switchTab('caixa');
+      showToast(`Jantar fechado! +${formatBRL(record.caixaDelta)} somados ao Caixa Capivara.`);
+    }
+
+    function deleteHistoryEntry(id) {
+      if (!confirm('Tem certeza que deseja excluir este registro? O saldo acumulado do Caixa será recalculado automaticamente.')) {
+        return;
+      }
+      appState.history = appState.history.filter((h) => h.id !== id);
+      persistState();
+      renderAll();
+      showToast('Registro excluído e saldo recalculado');
+    }
+
+    function toggleCaixaManualForm(type) {
+      const card = document.getElementById('caixa-manual-card');
+      const title = document.getElementById('caixa-manual-title');
+      const typeInput = document.getElementById('manual-type');
+      const dateInput = document.getElementById('manual-date');
+
+      typeInput.value = type;
+      dateInput.value = getTodayISO();
+      title.textContent =
+        type === 'withdraw'
+          ? 'Registrar Retirada / Uso do Caixa Capivara'
+          : 'Adicionar Saldo Inicial ou Depósito Extra no Caixa';
+
+      card.classList.remove('hidden');
+      document.getElementById('manual-amount').focus();
+    }
+
+    function closeCaixaManualForm() {
+      document.getElementById('caixa-manual-card').classList.add('hidden');
+      document.getElementById('form-caixa-manual').reset();
+    }
+
+    function copyWhatsAppSummary() {
+      const calc = calculateCurrentDinner();
+      if (calc.totalSpent === 0) {
+        showToast('Lance os gastos antes de copiar o resumo.');
+        return;
+      }
+
+      const currentCaixa = getCurrentCaixaBalance();
+      const nextCaixa = Math.round((currentCaixa + calc.totalCaixaDay) * 100) / 100;
+      const dateFormatted = formatDateBR(appState.draft.date);
+      const menuStr = (appState.draft.menu || '').trim();
+
+      let lines = [
+        `🦫 *RATEIO JANTAR CAPIVARA — ${dateFormatted}*`,
+        menuStr ? `🍽️ *Jantar:* ${menuStr}` : null,
+        `👥 *Participantes:* ${calc.people} pessoas`,
+        `🧾 *Total gasto:* ${formatBRL(calc.totalSpent)} (${formatBRL(calc.exactFoodPerPerson)}/pessoa)`,
+        ``,
+        `💰 *COTA ARREDONDADA: ${formatBRL(calc.roundedPerPerson)}* por pessoa`,
+        `_(Inclui +${formatBRL(calc.caixaPerPerson)}/pessoa para o Caixa Capivara)_`,
+        ``,
+        `📋 *ACERTO DE CONTAS:*`
+      ].filter((line) => line !== null);
+
+      calc.payers.forEach((p) => {
+        if (p.netBalance > 0.005) {
+          lines.push(`• *${p.name}* (gastou ${formatBRL(p.totalPaid)}): 🟢 *RECEBE ${formatBRL(p.netBalance)}*`);
+        } else if (p.netBalance < -0.005) {
+          lines.push(`• *${p.name}* (gastou ${formatBRL(p.totalPaid)}): 🟡 *PAGA ${formatBRL(Math.abs(p.netBalance))}*`);
+        } else {
+          lines.push(`• *${p.name}* (gastou ${formatBRL(p.totalPaid)}): ⚪ *QUITADO*`);
+        }
+      });
+
+      if (calc.nonPayersCount > 0) {
+        lines.push(`• *Demais ${calc.nonPayersCount} pessoas:* 🔵 *PAGAM ${formatBRL(calc.roundedPerPerson)} cada*`);
+      }
+
+      lines.push(``);
+      lines.push(`🏦 *CAIXA CAPIVARA:*`);
+      lines.push(`• Saldo anterior: ${formatBRL(currentCaixa)}`);
+      lines.push(`• Arrecadado hoje: +${formatBRL(calc.totalCaixaDay)}`);
+      lines.push(`• *Saldo atualizado: ${formatBRL(nextCaixa)}*`);
+
+      const text = lines.join('\n');
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          showToast('Resumo copiado para o WhatsApp!');
+        });
+      } else {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textarea);
+        showToast('Resumo copiado para o WhatsApp!');
+      }
+    }
+
+    function exportBackupJSON() {
+      const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(appState, null, 2));
+      const a = document.createElement('a');
+      a.setAttribute('href', dataStr);
+      a.setAttribute('download', `rateio-jantar-capivara-${getTodayISO()}.json`);
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      showToast('Backup baixado com sucesso');
+    }
+
+    function importBackupJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed || !Array.isArray(parsed.history)) {
+            throw new Error('Formato inválido');
+          }
+          appState = {
+            draft: parsed.draft || defaultState.draft,
+            history: parsed.history
+          };
+          persistState();
+          renderAll();
+          showToast('Backup restaurado com sucesso!');
+        } catch (err) {
+          alert('Não foi possível ler o arquivo de backup. Verifique se é um JSON válido exportado pelo app.');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      const msgEl = document.getElementById('toast-message');
+      msgEl.textContent = msg;
+      toast.classList.remove('opacity-0', 'translate-y-3');
+      toast.classList.add('opacity-100', 'translate-y-0');
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('opacity-100', 'translate-y-0');
+        toast.classList.add('opacity-0', 'translate-y-3');
+      }, 3000);
+    }
+
+    // =========================================================
+    // EVENT LISTENERS INICIAIS
+    // =========================================================
+    document.getElementById('input-date').addEventListener('change', (e) => {
+      appState.draft.date = e.target.value || getTodayISO();
+      persistState();
+      renderAll();
+    });
+
+    document.getElementById('input-people').addEventListener('input', (e) => {
+      const val = parseInt(e.target.value, 10);
+      if (!isNaN(val) && val >= 1) {
+        appState.draft.peopleCount = val;
+        persistState();
+        renderAll();
+      }
+    });
+
+    let menuDebounce = null;
+    document.getElementById('input-menu').addEventListener('input', (e) => {
+      appState.draft.menu = e.target.value;
+      clearTimeout(menuDebounce);
+      menuDebounce = setTimeout(() => {
+        persistState();
+      }, 400);
+    });
+
+    document.getElementById('form-add-expense').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const payerEl = document.getElementById('expense-payer');
+      const amountEl = document.getElementById('expense-amount');
+      const noteEl = document.getElementById('expense-note');
+
+      const payer = payerEl.value.trim();
+      const amount = parseBRLInput(amountEl.value);
+      const note = noteEl.value.trim();
+
+      if (!payer) {
+        payerEl.focus();
+        return;
+      }
+      if (isNaN(amount) || amount <= 0) {
+        showToast('Informe um valor válido maior que zero.');
+        amountEl.focus();
+        return;
+      }
+
+      const formattedPayer = payer.charAt(0).toUpperCase() + payer.slice(1);
+
+      appState.draft.expenses.push({
+        id: 'exp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        payer: formattedPayer,
+        amount,
+        note
+      });
+
+      persistState();
+      amountEl.value = '';
+      noteEl.value = '';
+      amountEl.focus();
+      renderAll();
+      showToast(`Gasto de ${formattedPayer} (${formatBRL(amount)}) lançado!`);
+    });
+
+    document.getElementById('form-caixa-manual').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const type = document.getElementById('manual-type').value;
+      const date = document.getElementById('manual-date').value || getTodayISO();
+      const amount = parseBRLInput(document.getElementById('manual-amount').value);
+      const reason = document.getElementById('manual-reason').value.trim();
+
+      if (isNaN(amount) || amount <= 0) {
+        showToast('Informe um valor válido maior que zero.');
+        return;
+      }
+
+      const delta = type === 'withdraw' ? -Math.abs(amount) : Math.abs(amount);
+
+      appState.history.push({
+        id: 'man_' + Date.now(),
+        type: 'manual',
+        date,
+        reason: reason || (type === 'withdraw' ? 'Retirada do caixa' : 'Ajuste no caixa'),
+        caixaDelta: Math.round(delta * 100) / 100,
+        createdAt: Date.now()
+      });
+
+      persistState();
+      closeCaixaManualForm();
+      renderAll();
+      showToast(type === 'withdraw' ? 'Retirada registrada no Caixa!' : 'Saldo adicionado ao Caixa!');
+    });
+
+    // Inicializa aplicação
+    renderAll();
+  </script>
+</body>
+</html>
