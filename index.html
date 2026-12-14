@@ -41,7 +41,9 @@
   <script src="https://unpkg.com/lucide@latest"></script>
 
   <style>
-    body {
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
       background-color: #f1f5f9;
       color: #0f172a;
       -webkit-tap-highlight-color: transparent;
@@ -85,69 +87,72 @@
 </head>
 <body class="min-h-screen flex flex-col selection:bg-amber-200 selection:text-slate-900">
 
-  <!-- Barra Superior Oficial DS Capivara -->
-  <header class="sticky top-0 z-30 bg-capy-navy border-b-2 border-capy-gold/80 shadow-md text-white">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-18 py-2.5 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <!-- Escudo DS Capivara Vetorial -->
-        <div class="w-12 h-12 rounded-2xl bg-gradient-to-b from-capy-navyLight to-capy-navy border-2 border-capy-gold flex items-center justify-center shadow-md shrink-0 overflow-hidden p-0.5">
-          <svg viewBox="0 0 120 120" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" aria-label="Logo DS Capivara">
-            <circle cx="60" cy="54" r="46" fill="#081931" stroke="#F5B82E" stroke-width="5"/>
-            <circle cx="60" cy="54" r="39" fill="none" stroke="#FFFFFF" stroke-width="1.5" stroke-dasharray="14 6"/>
-            <ellipse cx="35" cy="31" rx="7" ry="9" transform="rotate(-25 35 31)" fill="#F4D58D" stroke="#081931" stroke-width="2.5"/>
-            <ellipse cx="83" cy="31" rx="7" ry="9" transform="rotate(25 83 31)" fill="#F4D58D" stroke="#081931" stroke-width="2.5"/>
-            <path d="M35 32 C35 12, 85 12, 85 32 Z" fill="#0F294E" stroke="#F5B82E" stroke-width="2.5"/>
-            <rect x="49" y="21" width="22" height="7" rx="3" fill="#F5B82E"/>
-            <circle cx="54" cy="24.5" r="1.3" fill="#081931"/>
-            <circle cx="60" cy="24.5" r="1.3" fill="#081931"/>
-            <circle cx="66" cy="24.5" r="1.3" fill="#081931"/>
-            <path d="M32 54 C32 34, 88 34, 88 54 C90 72, 78 82, 60 82 C42 82, 30 72, 32 54 Z" fill="#F4D58D" stroke="#081931" stroke-width="2.5"/>
-            <ellipse cx="76" cy="60" rx="11" ry="8" fill="#E9C46A"/>
-            <circle cx="79" cy="57" r="2.3" fill="#081931"/>
-            <path d="M72 67 Q79 71 85 66" fill="none" stroke="#081931" stroke-width="2.3" stroke-linecap="round"/>
-            <path d="M40 65 L52 63 M40 70 L52 68" stroke="#081931" stroke-width="2" stroke-linecap="round"/>
-            <rect x="33" y="42" width="24" height="15" rx="5" fill="#081931" stroke="#F5B82E" stroke-width="2.5"/>
-            <rect x="63" y="42" width="24" height="15" rx="5" fill="#081931" stroke="#F5B82E" stroke-width="2.5"/>
-            <line x1="57" y1="48" x2="63" y2="48" stroke="#F5B82E" stroke-width="3"/>
-            <line x1="38" y1="53" x2="45" y2="45" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"/>
-            <line x1="68" y1="53" x2="75" y2="45" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"/>
-            <polygon points="10,82 110,75 106,96 14,103" fill="#081931" stroke="#F5B82E" stroke-width="2.5"/>
-            <text x="60" y="93" text-anchor="middle" fill="#FFFFFF" font-family="sans-serif" font-weight="900" font-size="13.5" letter-spacing="0.6">DS CAPIVARA</text>
-            <polygon points="24,101 96,97 93,111 27,115" fill="#0F294E" stroke="#F5B82E" stroke-width="1.5"/>
-            <text x="60" y="109" text-anchor="middle" fill="#F5B82E" font-family="sans-serif" font-weight="800" font-size="8.5" letter-spacing="0.8">13 ANOS • JARAGUÁ</text>
-          </svg>
-        </div>
-        <div>
-          <div class="flex items-center gap-2">
-            <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white leading-tight">
-              Rateio Jantar Capivara
-            </h1>
-            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-capy-gold text-capy-navy">
-              DS Capivara
-            </span>
+  <!-- Barra Superior Oficial DS Capivara (Responsiva e Proporcional) -->
+  <header class="sticky top-0 z-30 bg-capy-navy border-b-2 border-capy-gold/80 shadow-md text-white w-full">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <!-- Linha 1: Logo + Título + Status -->
+      <div class="flex items-center justify-between gap-3 min-w-0">
+        <div class="flex items-center gap-3 min-w-0">
+          <!-- Escudo DS Capivara Vetorial -->
+          <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-b from-capy-navyLight to-capy-navy border-2 border-capy-gold flex items-center justify-center shadow-md shrink-0 overflow-hidden p-0.5">
+            <svg viewBox="0 0 120 120" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" aria-label="Logo DS Capivara">
+              <circle cx="60" cy="54" r="46" fill="#081931" stroke="#F5B82E" stroke-width="5"/>
+              <circle cx="60" cy="54" r="39" fill="none" stroke="#FFFFFF" stroke-width="1.5" stroke-dasharray="14 6"/>
+              <ellipse cx="35" cy="31" rx="7" ry="9" transform="rotate(-25 35 31)" fill="#F4D58D" stroke="#081931" stroke-width="2.5"/>
+              <ellipse cx="83" cy="31" rx="7" ry="9" transform="rotate(25 83 31)" fill="#F4D58D" stroke="#081931" stroke-width="2.5"/>
+              <path d="M35 32 C35 12, 85 12, 85 32 Z" fill="#0F294E" stroke="#F5B82E" stroke-width="2.5"/>
+              <rect x="49" y="21" width="22" height="7" rx="3" fill="#F5B82E"/>
+              <circle cx="54" cy="24.5" r="1.3" fill="#081931"/>
+              <circle cx="60" cy="24.5" r="1.3" fill="#081931"/>
+              <circle cx="66" cy="24.5" r="1.3" fill="#081931"/>
+              <path d="M32 54 C32 34, 88 34, 88 54 C90 72, 78 82, 60 82 C42 82, 30 72, 32 54 Z" fill="#F4D58D" stroke="#081931" stroke-width="2.5"/>
+              <ellipse cx="76" cy="60" rx="11" ry="8" fill="#E9C46A"/>
+              <circle cx="79" cy="57" r="2.3" fill="#081931"/>
+              <path d="M72 67 Q79 71 85 66" fill="none" stroke="#081931" stroke-width="2.3" stroke-linecap="round"/>
+              <path d="M40 65 L52 63 M40 70 L52 68" stroke="#081931" stroke-width="2" stroke-linecap="round"/>
+              <rect x="33" y="42" width="24" height="15" rx="5" fill="#081931" stroke="#F5B82E" stroke-width="2.5"/>
+              <rect x="63" y="42" width="24" height="15" rx="5" fill="#081931" stroke="#F5B82E" stroke-width="2.5"/>
+              <line x1="57" y1="48" x2="63" y2="48" stroke="#F5B82E" stroke-width="3"/>
+              <line x1="38" y1="53" x2="45" y2="45" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"/>
+              <line x1="68" y1="53" x2="75" y2="45" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"/>
+              <polygon points="10,82 110,75 106,96 14,103" fill="#081931" stroke="#F5B82E" stroke-width="2.5"/>
+              <text x="60" y="93" text-anchor="middle" fill="#FFFFFF" font-family="sans-serif" font-weight="900" font-size="13.5" letter-spacing="0.6">DS CAPIVARA</text>
+              <polygon points="24,101 96,97 93,111 27,115" fill="#0F294E" stroke="#F5B82E" stroke-width="1.5"/>
+              <text x="60" y="109" text-anchor="middle" fill="#F5B82E" font-family="sans-serif" font-weight="800" font-size="8.5" letter-spacing="0.8">13 ANOS • JARAGUÁ</text>
+            </svg>
           </div>
-          <div class="flex items-center gap-2 mt-0.5">
-            <p class="text-xs text-amber-200/80 font-medium hidden sm:block">
-              Divisão inteligente da quinta-feira
-            </p>
-            <span id="cloud-status-badge" class="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-200">
-              <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-              <span>Conectando nuvem...</span>
-            </span>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white leading-tight truncate">
+                Rateio Jantar Capivara
+              </h1>
+              <span class="hidden md:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-capy-gold text-capy-navy shrink-0">
+                DS Capivara
+              </span>
+            </div>
+            <div class="flex items-center gap-2 mt-0.5">
+              <p class="text-xs text-amber-200/80 font-medium hidden md:block">
+                Divisão inteligente da quinta-feira
+              </p>
+              <span id="cloud-status-badge" class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-amber-200">
+                <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse shrink-0"></span>
+                <span>Conectando nuvem...</span>
+              </span>
+            </div>
           </div>
         </div>
       </div>
 
-      <!-- Navegação de Abas -->
-      <nav class="flex items-center bg-capy-navyLight p-1 rounded-xl border border-white/10" role="tablist">
+      <!-- Linha 2 (no celular) / Direita (no PC): Navegação de Abas Proporcional -->
+      <nav class="grid grid-cols-2 sm:flex items-center bg-capy-navyLight p-1 rounded-xl border border-white/15 w-full sm:w-auto shrink-0" role="tablist">
         <button
           id="tab-btn-rateio"
           onclick="switchTab('rateio')"
           role="tab"
           aria-selected="true"
-          class="flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all bg-capy-gold text-capy-navy shadow-sm"
+          class="flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all bg-capy-gold text-capy-navy shadow-sm whitespace-nowrap"
         >
-          <i data-lucide="calculator" class="w-4 h-4"></i>
+          <i data-lucide="calculator" class="w-4 h-4 shrink-0"></i>
           <span>Jantar de Hoje</span>
         </button>
         <button
@@ -155,11 +160,11 @@
           onclick="switchTab('caixa')"
           role="tab"
           aria-selected="false"
-          class="flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all text-slate-300 hover:text-white"
+          class="flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all text-slate-300 hover:text-white whitespace-nowrap"
         >
-          <i data-lucide="piggy-bank" class="w-4 h-4 text-capy-gold"></i>
-          <span>Caixa Capivara</span>
-          <span id="nav-caixa-badge" class="ml-1 px-1.5 py-0.5 text-[11px] font-mono font-bold rounded-md bg-capy-gold/20 text-capy-gold border border-capy-gold/30">
+          <i data-lucide="piggy-bank" class="w-4 h-4 text-capy-gold shrink-0"></i>
+          <span>Caixa</span>
+          <span id="nav-caixa-badge" class="px-1.5 py-0.5 text-[11px] font-mono font-bold rounded-md bg-capy-gold/20 text-capy-gold border border-capy-gold/30">
             R$ 0,00
           </span>
         </button>
@@ -168,7 +173,7 @@
   </header>
 
   <!-- Conteúdo Principal -->
-  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6">
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-5 sm:py-6">
 
     <!-- ========================================== -->
     <!-- ABA 1: RATEIO DO JANTAR                    -->
@@ -176,16 +181,16 @@
     <section id="view-rateio" class="space-y-6 animate-entry">
 
       <!-- Card 1: Configuração do Encontro -->
-      <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 mb-4 border-b border-slate-100">
+      <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-4 sm:p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 pb-3.5 mb-4 border-b border-slate-100">
           <div class="flex items-center gap-2">
-            <span class="w-6 h-6 rounded-full bg-capy-navy text-capy-gold text-xs font-bold flex items-center justify-center">1</span>
+            <span class="w-6 h-6 rounded-full bg-capy-navy text-capy-gold text-xs font-bold flex items-center justify-center shrink-0">1</span>
             <h2 class="text-sm font-bold uppercase tracking-wider text-capy-navy">Configuração do Jantar</h2>
           </div>
           <span id="sync-caption" class="text-xs font-medium text-slate-400">Sincronizado em tempo real com a turma</span>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-end">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-5 items-end">
           <!-- Data do Jantar -->
           <div class="md:col-span-3">
             <label for="input-date" class="block text-xs font-bold text-slate-600 mb-1.5">
@@ -257,15 +262,15 @@
 
         <!-- Coluna Esquerda (7 cols): Lançamento de Quem Comprou -->
         <div class="lg:col-span-7 space-y-5">
-          <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5">
-            <div class="flex items-center justify-between gap-2 pb-4 mb-4 border-b border-slate-100">
+          <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-4 sm:p-5">
+            <div class="flex items-center justify-between gap-2 pb-3.5 mb-4 border-b border-slate-100">
               <div class="flex items-center gap-2">
-                <span class="w-6 h-6 rounded-full bg-capy-navy text-capy-gold text-xs font-bold flex items-center justify-center">2</span>
+                <span class="w-6 h-6 rounded-full bg-capy-navy text-capy-gold text-xs font-bold flex items-center justify-center shrink-0">2</span>
                 <div>
                   <h2 class="text-sm font-bold uppercase tracking-wider text-capy-navy">Quem fez compras?</h2>
                 </div>
               </div>
-              <span class="text-xs font-semibold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-full">
+              <span class="text-xs font-semibold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-full shrink-0">
                 Só quem gastou
               </span>
             </div>
@@ -374,7 +379,7 @@
                   <i data-lucide="coins" class="w-4 h-4"></i>
                   Cota Individual Arredondada
                 </span>
-                <span id="summary-people-pill" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-white/10 text-amber-100 border border-white/10">
+                <span id="summary-people-pill" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-white/10 text-amber-100 border border-white/10 shrink-0">
                   15 pessoas
                 </span>
               </div>
@@ -423,10 +428,10 @@
           </div>
 
           <!-- Card de Acerto de Contas (Quem Recebe / Quem Paga) -->
-          <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5">
+          <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-4 sm:p-5">
             <div class="flex items-center justify-between mb-3">
               <div class="flex items-center gap-2">
-                <span class="w-6 h-6 rounded-full bg-capy-navy text-capy-gold text-xs font-bold flex items-center justify-center">3</span>
+                <span class="w-6 h-6 rounded-full bg-capy-navy text-capy-gold text-xs font-bold flex items-center justify-center shrink-0">3</span>
                 <h3 class="text-sm font-bold uppercase tracking-wider text-capy-navy">Acerto de Contas</h3>
               </div>
             </div>
@@ -436,9 +441,9 @@
             </div>
 
             <!-- Prova Real Matemática -->
-            <div id="audit-box" class="hidden mt-4 pt-3 border-t border-slate-100 text-[11px] text-slate-500 flex items-center justify-between">
+            <div id="audit-box" class="hidden mt-4 pt-3 border-t border-slate-100 text-[11px] text-slate-500 flex items-center justify-between gap-2">
               <span>Prova real (Arrecadado − Reembolsos):</span>
-              <span id="audit-value" class="font-mono font-bold text-emerald-700">R$ 0,00</span>
+              <span id="audit-value" class="font-mono font-bold text-emerald-700 text-right">R$ 0,00</span>
             </div>
 
             <!-- Botões de Ação -->
@@ -638,10 +643,10 @@
         } else {
           window.pushStateToCloud(window.getAppState());
         }
-        statusBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span><span class="text-emerald-300">Online • Tempo Real</span>`;
+        statusBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span><span class="text-emerald-300">Online • Tempo Real</span>`;
       }, (err) => {
         console.error("Erro Firestore:", err);
-        statusBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-rose-400"></span><span class="text-rose-300">Erro de permissão/rede</span>`;
+        statusBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-rose-400 shrink-0"></span><span class="text-rose-300">Erro de permissão/rede</span>`;
       });
 
       window.pushStateToCloud = async (stateObj) => {
@@ -656,7 +661,7 @@
       };
     } catch (e) {
       console.error("Falha ao iniciar Firebase:", e);
-      statusBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-rose-400"></span><span class="text-rose-300">Erro ao conectar Firebase</span>`;
+      statusBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-rose-400 shrink-0"></span><span class="text-rose-300">Erro ao conectar Firebase</span>`;
     }
   </script>
 
@@ -937,598 +942,4 @@
       }
 
       const quickBar = document.getElementById('quick-payers-bar');
-      const quickList = document.getElementById('quick-payers-list');
-      const datalist = document.getElementById('payers-datalist');
-
-      const allKnownNames = new Set(calc.payers.map((p) => p.name));
-      appState.history.forEach((h) => {
-        if (Array.isArray(h.payersSummary)) {
-          h.payersSummary.forEach((p) => allKnownNames.add(p.name));
-        }
-      });
-
-      datalist.innerHTML = Array.from(allKnownNames)
-        .map((name) => `<option value="${escapeHTML(name)}"></option>`)
-        .join('');
-
-      if (calc.payers.length > 0) {
-        quickBar.classList.remove('hidden');
-        quickList.innerHTML = calc.payers
-          .map(
-            (p) => `
-            <button
-              type="button"
-              onclick="prefillPayer('${escapeHTML(p.name)}')"
-              class="px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 hover:bg-amber-100 text-capy-navy border border-amber-200 transition-colors"
-            >
-              + ${escapeHTML(p.name)}
-            </button>
-          `
-          )
-          .join('');
-      } else {
-        quickBar.classList.add('hidden');
-      }
-
-      document.getElementById('summary-people-pill').textContent =
-        `${calc.people} ${calc.people === 1 ? 'pessoa' : 'pessoas'}`;
-      document.getElementById('summary-per-person-total').textContent = formatBRL(calc.roundedPerPerson);
-
-      if (calc.totalSpent > 0) {
-        document.getElementById('summary-breakdown-text').innerHTML =
-          `Custo real: <strong class="text-white font-mono">${formatBRL(calc.exactFoodPerPerson)}</strong> + <strong class="text-capy-gold font-mono">${formatBRL(calc.caixaPerPerson)}</strong> p/ o caixa`;
-      } else {
-        document.getElementById('summary-breakdown-text').textContent =
-          `Lance os gastos para calcular a cota`;
-      }
-
-      document.getElementById('summary-total-spent').textContent = formatBRL(calc.totalSpent);
-      document.getElementById('summary-caixa-day').textContent = `+ ${formatBRL(calc.totalCaixaDay)}`;
-      document.getElementById('summary-prev-caixa').textContent = formatBRL(currentCaixa);
-      document.getElementById('summary-next-caixa').textContent = formatBRL(nextCaixa);
-
-      const settlementEl = document.getElementById('settlement-container');
-      const auditBox = document.getElementById('audit-box');
-
-      if (calc.totalSpent === 0) {
-        settlementEl.innerHTML = `
-          <p class="text-xs text-slate-400 italic py-2">
-            Lance os gastos ao lado para ver quem recebe reembolso e quanto os demais pagam.
-          </p>
-        `;
-        auditBox.classList.add('hidden');
-      } else {
-        let rowsHtml = '';
-
-        calc.payers.forEach((p) => {
-          if (p.netBalance > 0.005) {
-            rowsHtml += `
-              <div class="flex items-center justify-between p-2.5 rounded-xl bg-emerald-50/90 border border-emerald-200/80">
-                <div>
-                  <span class="font-bold text-slate-800 text-xs sm:text-sm block">${escapeHTML(p.name)}</span>
-                  <span class="text-[11px] text-slate-500">Gastou ${formatBRL(p.totalPaid)} − Cota ${formatBRL(calc.roundedPerPerson)}</span>
-                </div>
-                <div class="text-right">
-                  <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-700 block">Recebe de volta</span>
-                  <span class="font-mono text-sm font-extrabold text-emerald-700">${formatBRL(p.netBalance)}</span>
-                </div>
-              </div>
-            `;
-          } else if (p.netBalance < -0.005) {
-            rowsHtml += `
-              <div class="flex items-center justify-between p-2.5 rounded-xl bg-amber-50/90 border border-amber-200/80">
-                <div>
-                  <span class="font-bold text-slate-800 text-xs sm:text-sm block">${escapeHTML(p.name)}</span>
-                  <span class="text-[11px] text-slate-500">Gastou ${formatBRL(p.totalPaid)} − Cota ${formatBRL(calc.roundedPerPerson)}</span>
-                </div>
-                <div class="text-right">
-                  <span class="text-[10px] font-bold uppercase tracking-wider text-amber-800 block">Completa no Pix</span>
-                  <span class="font-mono text-sm font-extrabold text-amber-800">${formatBRL(Math.abs(p.netBalance))}</span>
-                </div>
-              </div>
-            `;
-          } else {
-            rowsHtml += `
-              <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200/80">
-                <div>
-                  <span class="font-bold text-slate-800 text-xs sm:text-sm block">${escapeHTML(p.name)}</span>
-                  <span class="text-[11px] text-slate-500">Gastou exatamente o valor da cota</span>
-                </div>
-                <span class="text-xs font-bold text-slate-600 bg-slate-200/70 px-2.5 py-1 rounded-lg">Quitado (R$ 0,00)</span>
-              </div>
-            `;
-          }
-        });
-
-        if (calc.nonPayersCount > 0) {
-          rowsHtml += `
-            <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200">
-              <div class="flex items-center gap-2.5">
-                <div class="w-8 h-8 rounded-lg bg-capy-navy text-capy-gold font-bold text-xs flex items-center justify-center shrink-0">
-                  ${calc.nonPayersCount}x
-                </div>
-                <div>
-                  <span class="font-bold text-slate-800 text-xs sm:text-sm block">
-                    Demais ${calc.nonPayersCount} ${calc.nonPayersCount === 1 ? 'participante' : 'participantes'}
-                  </span>
-                  <span class="text-[11px] text-slate-500">Não fizeram compras hoje</span>
-                </div>
-              </div>
-              <div class="text-right">
-                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">Cada um paga</span>
-                <span class="font-mono text-sm font-extrabold text-capy-navy">${formatBRL(calc.roundedPerPerson)}</span>
-              </div>
-            </div>
-          `;
-        }
-
-        settlementEl.innerHTML = rowsHtml;
-
-        const nonPayersTotal = calc.nonPayersCount * calc.roundedPerPerson;
-        const payersToPayTotal = calc.payers
-          .filter((p) => p.netBalance < -0.005)
-          .reduce((acc, p) => acc + Math.abs(p.netBalance), 0);
-        const totalIncoming = nonPayersTotal + payersToPayTotal;
-        const totalReimbursements = calc.payers
-          .filter((p) => p.netBalance > 0.005)
-          .reduce((acc, p) => acc + p.netBalance, 0);
-        const netCaixaCheck = totalIncoming - totalReimbursements;
-
-        auditBox.classList.remove('hidden');
-        document.getElementById('audit-value').textContent =
-          `${formatBRL(totalIncoming)} − ${formatBRL(totalReimbursements)} = ${formatBRL(netCaixaCheck)}`;
-      }
-
-      renderCaixaHistory();
-
-      if (window.lucide) {
-        lucide.createIcons();
-      }
-    }
-
-    function renderCaixaHistory() {
-      const timeline = getComputedTimeline();
-      const currentBalance = timeline.length > 0 ? timeline[timeline.length - 1].runningBalance : 0;
-
-      document.getElementById('caixa-total-balance').textContent = formatBRL(currentBalance);
-
-      const dinnersCount = timeline.filter((t) => t.type === 'dinner').length;
-      document.getElementById('caixa-stats-subtitle').textContent =
-        `${dinnersCount} ${dinnersCount === 1 ? 'quinta-feira registrada' : 'quintas-feiras registradas'} no histórico acumulado`;
-
-      const emptyEl = document.getElementById('history-empty');
-      const listEl = document.getElementById('history-list');
-
-      if (timeline.length === 0) {
-        emptyEl.classList.remove('hidden');
-        listEl.innerHTML = '';
-        return;
-      }
-
-      emptyEl.classList.add('hidden');
-
-      const reversed = [...timeline].reverse();
-
-      listEl.innerHTML = reversed
-        .map((item) => {
-          const isDinner = item.type === 'dinner';
-          const isPositive = item.caixaDelta >= 0;
-
-          const badgeHtml = isDinner
-            ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-100 text-capy-navy">
-                 Jantar • ${item.peopleCount} pessoas
-               </span>`
-            : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold ${
-                 isPositive ? 'bg-blue-50 text-blue-700' : 'bg-rose-50 text-rose-700'
-               }">
-                 ${isPositive ? 'Depósito / Ajuste' : 'Retirada do Caixa'}
-               </span>`;
-
-          const menuBadgeHtml = isDinner && item.menu
-            ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-700">
-                 🍽️ ${escapeHTML(item.menu)}
-               </span>`
-            : '';
-
-          const detailsHtml = isDinner
-            ? `<p class="text-xs text-slate-500 mt-1">
-                 Gasto: <strong class="text-slate-700">${formatBRL(item.totalSpent)}</strong> • 
-                 Cota arredondada: <strong class="text-slate-700">${formatBRL(item.perPersonTotal)}</strong>
-                 ${
-                   item.payersSummary && item.payersSummary.length
-                     ? ` • Compras: ${item.payersSummary.map((p) => `${escapeHTML(p.name)} (${formatBRL(p.totalPaid)})`).join(', ')}`
-                     : ''
-                 }
-               </p>`
-            : `<p class="text-xs text-slate-600 mt-1 font-medium">${escapeHTML(item.reason || 'Movimentação manual')}</p>`;
-
-          return `
-            <div class="p-4 sm:p-5 hover:bg-slate-50/70 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div class="space-y-1">
-                <div class="flex flex-wrap items-center gap-2">
-                  <span class="font-mono text-sm font-bold text-capy-navy">${formatDateBR(item.date)}</span>
-                  ${badgeHtml}
-                  ${menuBadgeHtml}
-                </div>
-                ${detailsHtml}
-                <div class="text-[11px] text-slate-400 font-medium pt-0.5">
-                  Saldo anterior: <span class="font-mono">${formatBRL(item.previousBalance)}</span>
-                  <span class="mx-1">→</span>
-                  Saldo após o dia: <strong class="font-mono text-capy-navy">${formatBRL(item.runningBalance)}</strong>
-                </div>
-              </div>
-
-              <div class="flex items-center justify-between sm:justify-end gap-4 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100">
-                <div class="text-left sm:text-right">
-                  <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                    ${isPositive ? 'Entrada no Caixa' : 'Saída do Caixa'}
-                  </span>
-                  <span class="font-mono text-base font-extrabold ${isPositive ? 'text-emerald-600' : 'text-rose-600'}">
-                    ${isPositive ? '+' : '−'} ${formatBRL(Math.abs(item.caixaDelta))}
-                  </span>
-                </div>
-
-                <button
-                  type="button"
-                  onclick="deleteHistoryEntry('${item.id}')"
-                  title="Excluir registro do histórico"
-                  class="w-8 h-8 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 flex items-center justify-center transition-colors shrink-0"
-                >
-                  <i data-lucide="trash-2" class="w-4 h-4"></i>
-                </button>
-              </div>
-            </div>
-          `;
-        })
-        .join('');
-    }
-
-    // =========================================================
-    // AÇÕES DO USUÁRIO
-    // =========================================================
-    function switchTab(tabName) {
-      const rateioView = document.getElementById('view-rateio');
-      const caixaView = document.getElementById('view-caixa');
-      const btnRateio = document.getElementById('tab-btn-rateio');
-      const btnCaixa = document.getElementById('tab-btn-caixa');
-
-      if (tabName === 'rateio') {
-        rateioView.classList.remove('hidden');
-        caixaView.classList.add('hidden');
-        btnRateio.className = 'flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all bg-capy-gold text-capy-navy shadow-sm';
-        btnCaixa.className = 'flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all text-slate-300 hover:text-white';
-      } else {
-        rateioView.classList.add('hidden');
-        caixaView.classList.remove('hidden');
-        btnCaixa.className = 'flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all bg-capy-gold text-capy-navy shadow-sm';
-        btnRateio.className = 'flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all text-slate-300 hover:text-white';
-      }
-      renderAll();
-    }
-
-    function adjustPeople(delta) {
-      const current = parseInt(appState.draft.peopleCount, 10) || 1;
-      appState.draft.peopleCount = Math.max(1, current + delta);
-      persistState();
-      renderAll();
-    }
-
-    function prefillPayer(name) {
-      const payerInput = document.getElementById('expense-payer');
-      const amountInput = document.getElementById('expense-amount');
-      payerInput.value = name;
-      amountInput.focus();
-    }
-
-    function removeExpense(id) {
-      appState.draft.expenses = appState.draft.expenses.filter((e) => e.id !== id);
-      persistState();
-      renderAll();
-      showToast('Lançamento removido');
-    }
-
-    function clearCurrentExpenses() {
-      if (!confirm('Deseja limpar todos os gastos lançados neste rascunho?')) return;
-      appState.draft.expenses = [];
-      persistState();
-      renderAll();
-      showToast('Notas de hoje limpas');
-    }
-
-    function closeDinnerAndSaveToCaixa() {
-      const calc = calculateCurrentDinner();
-
-      if (calc.totalSpent <= 0 && calc.totalCaixaDay <= 0) {
-        showToast('Lance pelo menos um gasto antes de fechar o jantar.');
-        return;
-      }
-
-      const dateStr = appState.draft.date || getTodayISO();
-      const menuStr = (appState.draft.menu || '').trim();
-      const existingIndex = appState.history.findIndex(
-        (h) => h.type === 'dinner' && h.date === dateStr
-      );
-
-      if (existingIndex !== -1) {
-        const overwrite = confirm(
-          `Já existe um jantar registrado na data ${formatDateBR(dateStr)}. Deseja substituir esse registro pelos valores atuais?`
-        );
-        if (!overwrite) return;
-      }
-
-      const record = {
-        id: existingIndex !== -1 ? appState.history[existingIndex].id : 'din_' + Date.now(),
-        type: 'dinner',
-        date: dateStr,
-        menu: menuStr,
-        peopleCount: calc.people,
-        totalSpent: Math.round(calc.totalSpent * 100) / 100,
-        exactFoodPerPerson: Math.round(calc.exactFoodPerPerson * 100) / 100,
-        caixaPerPerson: Math.round(calc.caixaPerPerson * 100) / 100,
-        perPersonTotal: Math.round(calc.roundedPerPerson * 100) / 100,
-        caixaDelta: Math.round(calc.totalCaixaDay * 100) / 100,
-        payersSummary: calc.payers.map((p) => ({
-          name: p.name,
-          totalPaid: Math.round(p.totalPaid * 100) / 100
-        })),
-        createdAt: Date.now()
-      };
-
-      if (existingIndex !== -1) {
-        appState.history[existingIndex] = record;
-      } else {
-        appState.history.push(record);
-      }
-
-      appState.draft.expenses = [];
-      appState.draft.menu = '';
-      appState.draft.date = getTodayISO();
-
-      persistState();
-      renderAll();
-      switchTab('caixa');
-      showToast(`Jantar fechado! +${formatBRL(record.caixaDelta)} somados ao Caixa Capivara.`);
-    }
-
-    function deleteHistoryEntry(id) {
-      if (!confirm('Tem certeza que deseja excluir este registro? O saldo acumulado do Caixa será recalculado automaticamente.')) {
-        return;
-      }
-      appState.history = appState.history.filter((h) => h.id !== id);
-      persistState();
-      renderAll();
-      showToast('Registro excluído e saldo recalculado');
-    }
-
-    function toggleCaixaManualForm(type) {
-      const card = document.getElementById('caixa-manual-card');
-      const title = document.getElementById('caixa-manual-title');
-      const typeInput = document.getElementById('manual-type');
-      const dateInput = document.getElementById('manual-date');
-
-      typeInput.value = type;
-      dateInput.value = getTodayISO();
-      title.textContent =
-        type === 'withdraw'
-          ? 'Registrar Retirada / Uso do Caixa Capivara'
-          : 'Adicionar Saldo Inicial ou Depósito Extra no Caixa';
-
-      card.classList.remove('hidden');
-      document.getElementById('manual-amount').focus();
-    }
-
-    function closeCaixaManualForm() {
-      document.getElementById('caixa-manual-card').classList.add('hidden');
-      document.getElementById('form-caixa-manual').reset();
-    }
-
-    function copyWhatsAppSummary() {
-      const calc = calculateCurrentDinner();
-      if (calc.totalSpent === 0) {
-        showToast('Lance os gastos antes de copiar o resumo.');
-        return;
-      }
-
-      const currentCaixa = getCurrentCaixaBalance();
-      const nextCaixa = Math.round((currentCaixa + calc.totalCaixaDay) * 100) / 100;
-      const dateFormatted = formatDateBR(appState.draft.date);
-      const menuStr = (appState.draft.menu || '').trim();
-
-      let lines = [
-        `🦫 *RATEIO JANTAR CAPIVARA — ${dateFormatted}*`,
-        menuStr ? `🍽️ *Jantar:* ${menuStr}` : null,
-        `👥 *Participantes:* ${calc.people} pessoas`,
-        `🧾 *Total gasto:* ${formatBRL(calc.totalSpent)} (${formatBRL(calc.exactFoodPerPerson)}/pessoa)`,
-        ``,
-        `💰 *COTA ARREDONDADA: ${formatBRL(calc.roundedPerPerson)}* por pessoa`,
-        `_(Inclui +${formatBRL(calc.caixaPerPerson)}/pessoa para o Caixa Capivara)_`,
-        ``,
-        `📋 *ACERTO DE CONTAS:*`
-      ].filter((line) => line !== null);
-
-      calc.payers.forEach((p) => {
-        if (p.netBalance > 0.005) {
-          lines.push(`• *${p.name}* (gastou ${formatBRL(p.totalPaid)}): 🟢 *RECEBE ${formatBRL(p.netBalance)}*`);
-        } else if (p.netBalance < -0.005) {
-          lines.push(`• *${p.name}* (gastou ${formatBRL(p.totalPaid)}): 🟡 *PAGA ${formatBRL(Math.abs(p.netBalance))}*`);
-        } else {
-          lines.push(`• *${p.name}* (gastou ${formatBRL(p.totalPaid)}): ⚪ *QUITADO*`);
-        }
-      });
-
-      if (calc.nonPayersCount > 0) {
-        lines.push(`• *Demais ${calc.nonPayersCount} pessoas:* 🔵 *PAGAM ${formatBRL(calc.roundedPerPerson)} cada*`);
-      }
-
-      lines.push(``);
-      lines.push(`🏦 *CAIXA CAPIVARA:*`);
-      lines.push(`• Saldo anterior: ${formatBRL(currentCaixa)}`);
-      lines.push(`• Arrecadado hoje: +${formatBRL(calc.totalCaixaDay)}`);
-      lines.push(`• *Saldo atualizado: ${formatBRL(nextCaixa)}*`);
-
-      const text = lines.join('\n');
-
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(() => {
-          showToast('Resumo copiado para o WhatsApp!');
-        });
-      } else {
-        const textarea = document.createElement('textarea');
-        textarea.value = text;
-        document.body.appendChild(textarea);
-        textarea.select();
-        document.execCommand('copy');
-        document.body.removeChild(textarea);
-        showToast('Resumo copiado para o WhatsApp!');
-      }
-    }
-
-    function exportBackupJSON() {
-      const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(appState, null, 2));
-      const a = document.createElement('a');
-      a.setAttribute('href', dataStr);
-      a.setAttribute('download', `rateio-jantar-capivara-${getTodayISO()}.json`);
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      showToast('Backup baixado com sucesso');
-    }
-
-    function importBackupJSON(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function (e) {
-        try {
-          const parsed = JSON.parse(e.target.result);
-          if (!parsed || !Array.isArray(parsed.history)) {
-            throw new Error('Formato inválido');
-          }
-          appState = {
-            draft: parsed.draft || defaultState.draft,
-            history: parsed.history
-          };
-          persistState();
-          renderAll();
-          showToast('Backup restaurado com sucesso!');
-        } catch (err) {
-          alert('Não foi possível ler o arquivo de backup. Verifique se é um JSON válido exportado pelo app.');
-        }
-      };
-      reader.readAsText(file);
-      event.target.value = '';
-    }
-
-    let toastTimer = null;
-    function showToast(msg) {
-      const toast = document.getElementById('toast');
-      const msgEl = document.getElementById('toast-message');
-      msgEl.textContent = msg;
-      toast.classList.remove('opacity-0', 'translate-y-3');
-      toast.classList.add('opacity-100', 'translate-y-0');
-
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        toast.classList.remove('opacity-100', 'translate-y-0');
-        toast.classList.add('opacity-0', 'translate-y-3');
-      }, 3000);
-    }
-
-    // =========================================================
-    // EVENT LISTENERS INICIAIS
-    // =========================================================
-    document.getElementById('input-date').addEventListener('change', (e) => {
-      appState.draft.date = e.target.value || getTodayISO();
-      persistState();
-      renderAll();
-    });
-
-    document.getElementById('input-people').addEventListener('input', (e) => {
-      const val = parseInt(e.target.value, 10);
-      if (!isNaN(val) && val >= 1) {
-        appState.draft.peopleCount = val;
-        persistState();
-        renderAll();
-      }
-    });
-
-    let menuDebounce = null;
-    document.getElementById('input-menu').addEventListener('input', (e) => {
-      appState.draft.menu = e.target.value;
-      clearTimeout(menuDebounce);
-      menuDebounce = setTimeout(() => {
-        persistState();
-      }, 400);
-    });
-
-    document.getElementById('form-add-expense').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const payerEl = document.getElementById('expense-payer');
-      const amountEl = document.getElementById('expense-amount');
-      const noteEl = document.getElementById('expense-note');
-
-      const payer = payerEl.value.trim();
-      const amount = parseBRLInput(amountEl.value);
-      const note = noteEl.value.trim();
-
-      if (!payer) {
-        payerEl.focus();
-        return;
-      }
-      if (isNaN(amount) || amount <= 0) {
-        showToast('Informe um valor válido maior que zero.');
-        amountEl.focus();
-        return;
-      }
-
-      const formattedPayer = payer.charAt(0).toUpperCase() + payer.slice(1);
-
-      appState.draft.expenses.push({
-        id: 'exp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-        payer: formattedPayer,
-        amount,
-        note
-      });
-
-      persistState();
-      amountEl.value = '';
-      noteEl.value = '';
-      amountEl.focus();
-      renderAll();
-      showToast(`Gasto de ${formattedPayer} (${formatBRL(amount)}) lançado!`);
-    });
-
-    document.getElementById('form-caixa-manual').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const type = document.getElementById('manual-type').value;
-      const date = document.getElementById('manual-date').value || getTodayISO();
-      const amount = parseBRLInput(document.getElementById('manual-amount').value);
-      const reason = document.getElementById('manual-reason').value.trim();
-
-      if (isNaN(amount) || amount <= 0) {
-        showToast('Informe um valor válido maior que zero.');
-        return;
-      }
-
-      const delta = type === 'withdraw' ? -Math.abs(amount) : Math.abs(amount);
-
-      appState.history.push({
-        id: 'man_' + Date.now(),
-        type: 'manual',
-        date,
-        reason: reason || (type === 'withdraw' ? 'Retirada do caixa' : 'Ajuste no caixa'),
-        caixaDelta: Math.round(delta * 100) / 100,
-        createdAt: Date.now()
-      });
-
-      persistState();
-      closeCaixaManualForm();
-      renderAll();
-      showToast(type === 'withdraw' ? 'Retirada registrada no Caixa!' : 'Saldo adicionado ao Caixa!');
-    });
-
-    // Inicializa aplicação
-    renderAll();
-  </script>
-</body>
-</html>
+      const quickList = document.get
