@@ -28,7 +28,7 @@
     input[type="number"] { -moz-appearance: textfield; }
   </style>
 
-  <!-- Firebase + Lógica Principal Carregados Antes da Tela -->
+  <!-- Firebase -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
     import { getFirestore, doc, onSnapshot, setDoc } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
@@ -46,6 +46,7 @@
       const app = initializeApp(firebaseConfig);
       const db = getFirestore(app);
       const ref = doc(db, "capivara_app", "estado_turma");
+      const configRef = doc(db, "capivara_app", "config_ia");
 
       onSnapshot(ref, (snap) => {
         if (snap.exists() && snap.data().stateJson) {
@@ -60,15 +61,31 @@
         if (badge) badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-rose-400"></span><span class="text-rose-300">Erro de permissão/rede</span>`;
       });
 
+      onSnapshot(configRef, (snap) => {
+        if (snap.exists() && snap.data().geminiApiKey) {
+          window.sharedGeminiKey = String(snap.data().geminiApiKey).trim();
+          try { localStorage.setItem('capivara_gemini_api_key', window.sharedGeminiKey); } catch (e) {}
+          if (typeof window.updateKeyBoxUI === 'function') window.updateKeyBoxUI();
+        }
+      });
+
       window.pushStateToCloud = async (st) => {
         try { await setDoc(ref, { stateJson: JSON.stringify(st), updatedAt: Date.now() }); } catch (e) {}
+      };
+
+      window.saveSharedGeminiKey = async (apiKey) => {
+        await setDoc(configRef, { geminiApiKey: apiKey, updatedAt: Date.now() });
       };
     } catch (e) {}
   </script>
 
+  <!-- Lógica Principal + Leitor de Nota -->
   <script>
     const STORAGE_KEY = 'rateio_jantar_capivara_v3';
+    const GEMINI_KEY_STORAGE = 'capivara_gemini_api_key';
     window.pushStateToCloud = null;
+    window.saveSharedGeminiKey = null;
+    window.sharedGeminiKey = '';
 
     function getTodayISO() {
       const n = new Date();
@@ -497,12 +514,248 @@
       toastT = setTimeout(() => { t.classList.add('opacity-0', 'translate-y-3'); t.classList.remove('opacity-100', 'translate-y-0'); }, 2800);
     }
 
+    // Leitor de Nota por Foto (Compartilhado)
+    let ocrItems = [];
+    let ocrReceiptTotal = null;
+
+    function getGeminiKey() {
+      return (window.sharedGeminiKey || localStorage.getItem(GEMINI_KEY_STORAGE) || '').trim();
+    }
+
+    async function saveGeminiKey() {
+      const val = document.getElementById('gemini-key-input').value.trim();
+      if (!val) { showToast('Cole a chave da API primeiro.'); return; }
+      window.sharedGeminiKey = val;
+      try { localStorage.setItem(GEMINI_KEY_STORAGE, val); } catch (e) {}
+      if (typeof window.saveSharedGeminiKey === 'function') {
+        try {
+          await window.saveSharedGeminiKey(val);
+          showToast('Chave salva na nuvem para toda a turma!');
+        } catch (e) {
+          showToast('Chave salva neste aparelho!');
+        }
+      } else {
+        showToast('Chave salva!');
+      }
+      updateKeyBoxUI();
+    }
+
+    function toggleKeyEdit() {
+      document.getElementById('gemini-key-setup').classList.toggle('hidden');
+    }
+
+    window.updateKeyBoxUI = function () {
+      const hasKey = !!getGeminiKey();
+      const setupEl = document.getElementById('gemini-key-setup');
+      const readyEl = document.getElementById('gemini-key-ready');
+      if (setupEl) setupEl.classList.toggle('hidden', hasKey);
+      if (readyEl) readyEl.classList.toggle('hidden', !hasKey);
+    };
+
+    function openReceiptModal() {
+      const typedPayer = document.getElementById('expense-payer').value.trim();
+      document.getElementById('ocr-payer').value = typedPayer;
+      ocrItems = [];
+      ocrReceiptTotal = null;
+      document.getElementById('ocr-loading').classList.add('hidden');
+      document.getElementById('ocr-results-area').classList.add('hidden');
+      window.updateKeyBoxUI();
+      document.getElementById('receipt-modal').classList.remove('hidden');
+    }
+
+    function closeReceiptModal() {
+      document.getElementById('receipt-modal').classList.add('hidden');
+    }
+
+    function compressImageToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const maxDim = 1280;
+            let w = img.width, h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+              else { w = Math.round(w * maxDim / h); h = maxDim; }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w; canvas.height = h;
+            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL('image/jpeg', 0.82).split(',')[1]);
+          };
+          img.onerror = reject;
+          img.src = ev.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleReceiptFile(ev) {
+      const file = ev.target.files[0];
+      ev.target.value = '';
+      if (!file) return;
+
+      const apiKey = getGeminiKey();
+      if (!apiKey) {
+        document.getElementById('gemini-key-setup').classList.remove('hidden');
+        showToast('Configure a chave da IA uma única vez acima.');
+        return;
+      }
+
+      const loading = document.getElementById('ocr-loading');
+      const resultsArea = document.getElementById('ocr-results-area');
+      loading.classList.remove('hidden');
+      resultsArea.classList.add('hidden');
+
+      try {
+        const base64Data = await compressImageToBase64(file);
+        const prompt = `Analise esta foto de nota fiscal, cupom ou recibo de compras. Extraia TODOS os itens comprados com seus respectivos valores finais (já considerando quantidade e eventuais descontos do item) e o valor total da nota. Responda APENAS com um JSON válido neste formato exato, sem markdown: {"items":[{"name":"Nome legível do produto","price":12.50}],"total":12.50}`;
+
+        const models = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-flash-latest'];
+        let parsed = null;
+        let lastErr = '';
+
+        for (const model of models) {
+          const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{
+                parts: [
+                  { text: prompt },
+                  { inline_data: { mime_type: 'image/jpeg', data: base64Data } }
+                ]
+              }],
+              generationConfig: { responseMimeType: 'application/json' }
+            })
+          });
+
+          if (!resp.ok) {
+            const errBody = await resp.json().catch(() => ({}));
+            lastErr = errBody?.error?.message || `Erro HTTP ${resp.status}`;
+            if (resp.status === 404) continue;
+            throw new Error(lastErr);
+          }
+
+          const data = await resp.json();
+          const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+          parsed = JSON.parse(rawText.replace(/```json|```/gi, '').trim());
+          break;
+        }
+
+        if (!parsed) throw new Error(lastErr || 'Não foi possível ler a nota.');
+
+        ocrItems = Array.isArray(parsed.items)
+          ? parsed.items.map((it, idx) => ({
+              id: 'ocr_' + Date.now() + '_' + idx,
+              name: String(it.name || 'Item').trim(),
+              price: Math.round((parseFloat(it.price) || 0) * 100) / 100
+            }))
+          : [];
+        ocrReceiptTotal = typeof parsed.total === 'number' ? Math.round(parsed.total * 100) / 100 : null;
+
+        if (ocrItems.length === 0) {
+          ocrItems.push({ id: 'ocr_' + Date.now(), name: 'Compra na nota', price: ocrReceiptTotal || 0 });
+        }
+
+        renderOcrItems();
+        resultsArea.classList.remove('hidden');
+      } catch (err) {
+        alert('Falha ao ler a foto: ' + (err.message || 'Verifique a chave API e a conexão.'));
+      } finally {
+        loading.classList.add('hidden');
+      }
+    }
+
+    function renderOcrItems() {
+      const list = document.getElementById('ocr-items-list');
+      list.innerHTML = ocrItems.map((it, i) => `
+        <div class="flex items-center gap-2 bg-slate-50 p-2 rounded-xl border border-slate-200">
+          <input type="text" value="${esc(it.name)}" onchange="ocrItems[${i}].name = this.value" placeholder="Nome do item" class="flex-1 min-w-0 h-9 px-2.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-800" />
+          <input type="text" inputmode="decimal" value="${it.price.toFixed(2).replace('.', ',')}" onchange="const v = parseBRLInput(this.value); ocrItems[${i}].price = isNaN(v) ? 0 : v; updateOcrTotals();" class="w-24 h-9 px-2 rounded-lg border border-slate-300 bg-white font-mono text-xs font-bold text-right text-slate-900 shrink-0" />
+          <button type="button" onclick="deleteOcrItem(${i})" class="w-8 h-9 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 font-bold shrink-0">✕</button>
+        </div>
+      `).join('');
+      updateOcrTotals();
+    }
+
+    function addOcrItem() {
+      ocrItems.push({ id: 'ocr_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5), name: '', price: 0 });
+      renderOcrItems();
+    }
+
+    function deleteOcrItem(idx) {
+      ocrItems.splice(idx, 1);
+      renderOcrItems();
+    }
+
+    function updateOcrTotals() {
+      const sum = Math.round(ocrItems.reduce((acc, it) => acc + (parseFloat(it.price) || 0), 0) * 100) / 100;
+      document.getElementById('ocr-sum-value').textContent = formatBRL(sum);
+      document.getElementById('btn-ocr-insert-total').textContent = `Lançar Total (${formatBRL(sum)})`;
+      document.getElementById('btn-ocr-insert-items').textContent = `Lançar ${ocrItems.length} Itens Separados`;
+
+      const refEl = document.getElementById('ocr-receipt-total-ref');
+      if (ocrReceiptTotal !== null && ocrReceiptTotal > 0) {
+        const diff = Math.abs(sum - ocrReceiptTotal);
+        refEl.classList.remove('hidden');
+        refEl.innerHTML = diff < 0.02
+          ? `<span class="text-emerald-700 font-semibold">✓ Bate exatamente com o total da nota (${formatBRL(ocrReceiptTotal)})</span>`
+          : `<span class="text-amber-700 font-semibold">⚠ Total impresso na nota: ${formatBRL(ocrReceiptTotal)} (diferença de ${formatBRL(diff)})</span>`;
+      } else {
+        refEl.classList.add('hidden');
+      }
+    }
+
+    function confirmOcrInsert(mode) {
+      const payerRaw = document.getElementById('ocr-payer').value.trim();
+      if (!payerRaw) {
+        showToast('Informe o nome de quem pagou a nota.');
+        document.getElementById('ocr-payer').focus();
+        return;
+      }
+      const validItems = ocrItems.filter(it => (parseFloat(it.price) || 0) > 0);
+      if (validItems.length === 0) {
+        showToast('Adicione pelo menos um item com valor maior que zero.');
+        return;
+      }
+
+      const payer = payerRaw.charAt(0).toUpperCase() + payerRaw.slice(1);
+
+      if (mode === 'total') {
+        const total = Math.round(validItems.reduce((a, b) => a + b.price, 0) * 100) / 100;
+        const summaryNote = validItems.map(it => `${it.name || 'Item'} (${formatBRL(it.price)})`).join(', ');
+        appState.draft.expenses.push({
+          id: 'exp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+          payer,
+          amount: total,
+          note: summaryNote
+        });
+        showToast(`Total de ${formatBRL(total)} lançado para ${payer}!`);
+      } else {
+        validItems.forEach((it, idx) => {
+          appState.draft.expenses.push({
+            id: 'exp_' + Date.now() + '_' + idx + '_' + Math.random().toString(36).slice(2, 5),
+            payer,
+            amount: Math.round(it.price * 100) / 100,
+            note: it.name || 'Item da nota'
+          });
+        });
+        showToast(`${validItems.length} itens lançados para ${payer}!`);
+      }
+
+      persistState();
+      renderAll();
+      closeReceiptModal();
+    }
+
     document.addEventListener('DOMContentLoaded', renderAll);
   </script>
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- Cabeçalho Proporcional no Celular e PC -->
   <header class="sticky top-0 z-30 bg-capy-navy border-b-2 border-capy-gold/80 shadow-md text-white w-full">
     <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
@@ -541,7 +794,6 @@
 
   <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-5">
 
-    <!-- ABA 1: RATEIO -->
     <section id="view-rateio" class="space-y-6">
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 pb-3.5 mb-4 border-b border-slate-100">
@@ -578,10 +830,13 @@
         <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5">
           <div class="flex items-center justify-between gap-2 pb-3.5 mb-4 border-b border-slate-100">
             <div class="flex items-center gap-2">
-              <span class="w-6 h-6 rounded-full bg-capy-navy text-capy-gold text-xs font-bold flex items-center justify-center">2</span>
+              <span class="w-6 h-6 rounded-full bg-capy-navy text-capy-gold text-xs font-bold flex items-center justify-center shrink-0">2</span>
               <h2 class="text-sm font-bold uppercase tracking-wider text-capy-navy">Quem fez compras?</h2>
             </div>
-            <span class="text-xs font-semibold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-full">Só quem gastou</span>
+            <button type="button" onclick="openReceiptModal()" class="px-3 py-1.5 rounded-full text-xs font-extrabold bg-capy-gold text-capy-navy shadow-sm active:scale-95 transition-transform flex items-center gap-1.5 shrink-0">
+              <span>📷</span>
+              <span>Ler Nota (IA)</span>
+            </button>
           </div>
 
           <form onsubmit="addExpenseSubmit(event)" class="space-y-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
@@ -614,7 +869,7 @@
             </div>
             <div id="expenses-empty" class="py-7 px-4 text-center border-2 border-dashed border-slate-200 rounded-xl bg-slate-50">
               <p class="text-sm font-semibold text-slate-700">Nenhum gasto lançado ainda</p>
-              <p class="text-xs text-slate-500 mt-0.5">Lance apenas o valor de quem comprou algo.</p>
+              <p class="text-xs text-slate-500 mt-0.5">Digite manualmente ou toque em <strong>📷 Ler Nota (IA)</strong> acima.</p>
             </div>
             <ul id="expenses-list" class="space-y-2"></ul>
           </div>
@@ -670,7 +925,6 @@
       </div>
     </section>
 
-    <!-- ABA 2: CAIXA -->
     <section id="view-caixa" class="hidden space-y-6">
       <div class="bg-capy-navy rounded-2xl p-6 text-white shadow-lg border-2 border-capy-gold/70 flex flex-col md:flex-row md:items-center justify-between gap-5">
         <div>
@@ -725,6 +979,84 @@
       </div>
     </section>
   </main>
+
+  <div id="receipt-modal" class="hidden fixed inset-0 z-50 bg-black/70 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl shadow-2xl max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="bg-capy-navy text-white px-5 py-4 flex items-center justify-between border-b-2 border-capy-gold shrink-0">
+        <div>
+          <h3 class="text-base font-extrabold text-capy-gold">📷 Leitor Inteligente de Nota</h3>
+          <p class="text-[11px] text-slate-300">Tire uma foto do cupom para extrair itens e total</p>
+        </div>
+        <button type="button" onclick="closeReceiptModal()" class="w-8 h-8 rounded-full bg-white/10 text-white font-bold">✕</button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-4">
+        <div id="gemini-key-setup" class="bg-amber-50 border border-amber-300 rounded-xl p-3.5 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-capy-navy">🔑 Ativar IA para toda a turma</span>
+            <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="text-[11px] font-bold text-blue-700 underline">Gerar chave grátis ↗</a>
+          </div>
+          <p class="text-[11px] text-slate-600">Cole a chave uma única vez aqui. Ela será salva na nuvem para todos do grupo usarem.</p>
+          <div class="flex gap-2">
+            <input type="password" id="gemini-key-input" placeholder="Cole a chave AIzaSy..." class="flex-1 h-9 px-3 rounded-lg border border-slate-300 bg-white text-xs font-mono" />
+            <button type="button" onclick="saveGeminiKey()" class="px-3 h-9 rounded-lg bg-capy-navy text-capy-gold font-bold text-xs">Salvar</button>
+          </div>
+        </div>
+
+        <div id="gemini-key-ready" class="hidden flex items-center justify-between bg-emerald-50 border border-emerald-200 px-3 py-2 rounded-xl text-xs">
+          <span class="font-semibold text-emerald-800">✓ Leitura por IA liberada para toda a turma</span>
+          <button type="button" onclick="toggleKeyEdit()" class="text-capy-navy font-bold underline">Alterar</button>
+        </div>
+
+        <div>
+          <label for="ocr-payer" class="block text-xs font-bold text-slate-600 mb-1">Quem pagou essa nota?</label>
+          <input type="text" id="ocr-payer" list="payers-datalist" placeholder="Ex: Leandro" class="w-full h-10 px-3 rounded-xl border border-slate-300 bg-slate-50 text-sm font-bold text-slate-800" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <label class="h-11 rounded-xl bg-capy-navy text-capy-gold font-bold text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer shadow-sm active:scale-95">
+            <span>📸 Tirar Foto</span>
+            <input type="file" accept="image/*" capture="environment" onchange="handleReceiptFile(event)" class="hidden" />
+          </label>
+          <label class="h-11 rounded-xl border-2 border-capy-navy/20 bg-slate-50 text-capy-navy font-bold text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer active:scale-95">
+            <span>🖼️ Escolher Foto</span>
+            <input type="file" accept="image/*" onchange="handleReceiptFile(event)" class="hidden" />
+          </label>
+        </div>
+
+        <div id="ocr-loading" class="hidden py-6 text-center space-y-2 bg-slate-50 rounded-xl border border-slate-200">
+          <div class="w-7 h-7 border-4 border-capy-gold border-t-capy-navy rounded-full animate-spin mx-auto"></div>
+          <p class="text-xs font-bold text-capy-navy">Lendo itens e valores da nota com IA...</p>
+        </div>
+
+        <div id="ocr-results-area" class="hidden space-y-3 pt-2 border-t border-slate-200">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold uppercase text-capy-navy">Itens Identificados (Editável)</span>
+            <button type="button" onclick="addOcrItem()" class="px-2.5 py-1 rounded-lg bg-amber-100 text-capy-navy font-bold text-xs">+ Adicionar item</button>
+          </div>
+
+          <div id="ocr-items-list" class="space-y-2 max-h-56 overflow-y-auto pr-0.5"></div>
+
+          <div class="bg-slate-100 p-3 rounded-xl border border-slate-200 space-y-1">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-600">Soma dos itens listados:</span>
+              <span id="ocr-sum-value" class="font-mono text-base font-extrabold text-capy-navy">R$ 0,00</span>
+            </div>
+            <div id="ocr-receipt-total-ref" class="hidden text-[11px]"></div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+            <button type="button" id="btn-ocr-insert-total" onclick="confirmOcrInsert('total')" class="h-11 px-3 rounded-xl bg-capy-gold text-capy-navy font-extrabold text-xs shadow-sm">
+              Lançar Total (R$ 0,00)
+            </button>
+            <button type="button" id="btn-ocr-insert-items" onclick="confirmOcrInsert('items')" class="h-11 px-3 rounded-xl bg-capy-navy text-capy-gold font-bold text-xs">
+              Lançar Itens Separados
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-200">
     <div class="bg-capy-navy text-white border border-capy-gold/50 px-4 py-2.5 rounded-xl shadow-xl text-xs sm:text-sm font-semibold">
