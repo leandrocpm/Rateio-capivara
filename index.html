@@ -64,27 +64,20 @@
       onSnapshot(configRef, (snap) => {
         if (snap.exists() && snap.data().geminiApiKey) {
           window.sharedGeminiKey = String(snap.data().geminiApiKey).trim();
-          try { localStorage.setItem('capivara_gemini_api_key', window.sharedGeminiKey); } catch (e) {}
-          if (typeof window.updateKeyBoxUI === 'function') window.updateKeyBoxUI();
+          if (typeof window.updateOcrKeyStatus === 'function') window.updateOcrKeyStatus();
         }
       });
 
       window.pushStateToCloud = async (st) => {
         try { await setDoc(ref, { stateJson: JSON.stringify(st), updatedAt: Date.now() }); } catch (e) {}
       };
-
-      window.saveSharedGeminiKey = async (apiKey) => {
-        await setDoc(configRef, { geminiApiKey: apiKey, updatedAt: Date.now() });
-      };
     } catch (e) {}
   </script>
 
-  <!-- Lógica Principal + Leitor de Nota -->
+  <!-- Lógica Principal -->
   <script>
     const STORAGE_KEY = 'rateio_jantar_capivara_v3';
-    const GEMINI_KEY_STORAGE = 'capivara_gemini_api_key';
     window.pushStateToCloud = null;
-    window.saveSharedGeminiKey = null;
     window.sharedGeminiKey = '';
 
     function getTodayISO() {
@@ -292,6 +285,46 @@
       renderCaixaHistory();
     }
 
+    let expandedHistoryIds = new Set();
+
+    window.toggleHistoryDetails = function (id) {
+      if (expandedHistoryIds.has(id)) expandedHistoryIds.delete(id);
+      else expandedHistoryIds.add(id);
+      renderCaixaHistory();
+    };
+
+    window.copyHistoryWhatsApp = function (id) {
+      const item = appState.history.find(h => h.id === id);
+      if (!item || item.type !== 'dinner') return;
+      const people = Math.max(1, parseInt(item.peopleCount, 10) || 1);
+      const rounded = item.perPersonTotal || 0;
+      const totalSpent = item.totalSpent || 0;
+      const exact = totalSpent / people;
+      const caixaUnit = Math.max(0, rounded - exact);
+      const payers = (item.payersSummary || [])
+        .map(p => ({ ...p, netBalance: p.totalPaid - rounded }))
+        .sort((a, b) => b.netBalance - a.netBalance);
+      const nonPayers = Math.max(0, people - payers.length);
+
+      const lines = [
+        `🦫 *RATEIO JANTAR CAPIVARA — ${formatDateBR(item.date)}*`,
+        item.menu ? `🍽️ *Jantar:* ${item.menu}` : null,
+        `👥 *Participantes:* ${people} pessoas`,
+        `🧾 *Total gasto:* ${formatBRL(totalSpent)} (${formatBRL(exact)}/pessoa)`,
+        ``,
+        `💰 *COTA ARREDONDADA: ${formatBRL(rounded)}* por pessoa`,
+        `_(Inclui +${formatBRL(caixaUnit)}/pessoa para o Caixa Capivara)_`,
+        ``,
+        `📋 *ACERTO DE CONTAS:*`,
+        ...payers.map(p => p.netBalance > 0.005
+          ? `• *${p.name}* (gastou ${formatBRL(p.totalPaid)}): 🟢 *RECEBE ${formatBRL(p.netBalance)}*`
+          : (p.netBalance < -0.005 ? `• *${p.name}* (gastou ${formatBRL(p.totalPaid)}): 🟡 *PAGA ${formatBRL(Math.abs(p.netBalance))}*` : `• *${p.name}*: ⚪ *QUITADO*`)),
+        nonPayers > 0 ? `• *Demais ${nonPayers} pessoas:* 🔵 *PAGAM ${formatBRL(rounded)} cada*` : null
+      ].filter(Boolean).join('\n');
+
+      navigator.clipboard?.writeText(lines).then(() => showToast('Resumo do jantar copiado!'));
+    };
+
     function renderCaixaHistory() {
       const tl = getTimeline();
       const bal = tl.length ? tl[tl.length - 1].runningBalance : 0;
@@ -307,23 +340,64 @@
       listEl.innerHTML = [...tl].reverse().map(item => {
         const isDin = item.type === 'dinner';
         const isPos = item.caixaDelta >= 0;
-        return `
-          <div class="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div class="space-y-1">
-              <div class="flex flex-wrap items-center gap-2">
-                <span class="font-mono text-sm font-bold text-capy-navy">${formatDateBR(item.date)}</span>
-                <span class="px-2 py-0.5 rounded-md text-[11px] font-bold ${isDin ? 'bg-amber-100 text-capy-navy' : (isPos ? 'bg-blue-50 text-blue-700' : 'bg-rose-50 text-rose-700')}">
-                  ${isDin ? `Jantar • ${item.peopleCount} pessoas` : (isPos ? 'Depósito / Ajuste' : 'Retirada')}
-                </span>
-                ${isDin && item.menu ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-700">🍽️ ${esc(item.menu)}</span>` : ''}
+        const isOpen = isDin && expandedHistoryIds.has(item.id);
+
+        let detailsHtml = '';
+        if (isOpen) {
+          const people = Math.max(1, parseInt(item.peopleCount, 10) || 1);
+          const rounded = item.perPersonTotal || 0;
+          const payers = (item.payersSummary || [])
+            .map(p => ({ ...p, netBalance: p.totalPaid - rounded }))
+            .sort((a, b) => b.netBalance - a.netBalance);
+          const nonPayers = Math.max(0, people - payers.length);
+
+          const payersRows = payers.map(p => {
+            if (p.netBalance > 0.005) {
+              return `<div class="flex items-center justify-between p-2 rounded-lg bg-emerald-50 border border-emerald-200 text-xs"><div><span class="font-bold text-slate-800 block">${esc(p.name)}</span><span class="text-[11px] text-slate-500">Gastou ${formatBRL(p.totalPaid)} − Cota ${formatBRL(rounded)}</span></div><div class="text-right"><span class="text-[10px] font-bold uppercase text-emerald-700 block">Recebe</span><span class="font-mono font-extrabold text-emerald-700">${formatBRL(p.netBalance)}</span></div></div>`;
+            }
+            if (p.netBalance < -0.005) {
+              return `<div class="flex items-center justify-between p-2 rounded-lg bg-amber-50 border border-amber-200 text-xs"><div><span class="font-bold text-slate-800 block">${esc(p.name)}</span><span class="text-[11px] text-slate-500">Gastou ${formatBRL(p.totalPaid)} − Cota ${formatBRL(rounded)}</span></div><div class="text-right"><span class="text-[10px] font-bold uppercase text-amber-800 block">Completa Pix</span><span class="font-mono font-extrabold text-amber-800">${formatBRL(Math.abs(p.netBalance))}</span></div></div>`;
+            }
+            return `<div class="flex items-center justify-between p-2 rounded-lg bg-white border border-slate-200 text-xs"><div><span class="font-bold text-slate-800 block">${esc(p.name)}</span><span class="text-[11px] text-slate-500">Gastou ${formatBRL(p.totalPaid)}</span></div><span class="font-bold text-slate-600 bg-slate-200 px-2 py-0.5 rounded">Quitado</span></div>`;
+          }).join('');
+
+          const nonPayersRow = nonPayers > 0
+            ? `<div class="flex items-center justify-between p-2 rounded-lg bg-white border border-slate-200 text-xs"><div class="flex items-center gap-2"><span class="w-7 h-7 rounded-md bg-capy-navy text-capy-gold font-bold text-[11px] flex items-center justify-center shrink-0">${nonPayers}x</span><div><span class="font-bold text-slate-800 block">Demais ${nonPayers} pessoas</span><span class="text-[11px] text-slate-500">Não fizeram compras</span></div></div><div class="text-right"><span class="text-[10px] font-bold uppercase text-slate-500 block">Cada um paga</span><span class="font-mono font-extrabold text-capy-navy">${formatBRL(rounded)}</span></div></div>`
+            : '';
+
+          detailsHtml = `
+            <div class="mt-3 pt-3 border-t border-slate-200 bg-slate-50 -mx-4 sm:-mx-5 -mb-4 sm:-mb-5 px-4 sm:px-5 py-3.5 space-y-2">
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <span class="text-[11px] font-extrabold uppercase tracking-wider text-capy-navy">Divisão do Acerto de Contas</span>
+                <button type="button" onclick="copyHistoryWhatsApp('${item.id}')" class="px-2.5 py-1 rounded-lg bg-capy-navy text-capy-gold font-bold text-[11px]">Copiar WhatsApp</button>
               </div>
-              <p class="text-xs text-slate-500">${isDin ? `Gasto: <strong>${formatBRL(item.totalSpent)}</strong> • Cota: <strong>${formatBRL(item.perPersonTotal)}</strong>` : esc(item.reason || '')}</p>
-              <div class="text-[11px] text-slate-400">Anterior: ${formatBRL(item.previousBalance)} → Atual: <strong class="text-capy-navy">${formatBRL(item.runningBalance)}</strong></div>
+              ${payers.length > 0 ? payersRows : '<p class="text-xs text-slate-400 italic">Nenhum comprador registrado neste jantar.</p>'}
+              ${nonPayersRow}
             </div>
-            <div class="flex items-center justify-between sm:justify-end gap-4">
-              <span class="font-mono text-base font-extrabold ${isPos ? 'text-emerald-600' : 'text-rose-600'}">${isPos ? '+' : '−'} ${formatBRL(Math.abs(item.caixaDelta))}</span>
-              <button type="button" onclick="deleteHistoryEntry('${item.id}')" class="w-8 h-8 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 font-bold">✕</button>
+          `;
+        }
+
+        return `
+          <div class="p-4 sm:p-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="space-y-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="font-mono text-sm font-bold text-capy-navy">${formatDateBR(item.date)}</span>
+                  <span class="px-2 py-0.5 rounded-md text-[11px] font-bold ${isDin ? 'bg-amber-100 text-capy-navy' : (isPos ? 'bg-blue-50 text-blue-700' : 'bg-rose-50 text-rose-700')}">
+                    ${isDin ? `Jantar • ${item.peopleCount} pessoas` : (isPos ? 'Depósito / Ajuste' : 'Retirada')}
+                  </span>
+                  ${isDin && item.menu ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-700">🍽️ ${esc(item.menu)}</span>` : ''}
+                </div>
+                <p class="text-xs text-slate-500">${isDin ? `Gasto: <strong>${formatBRL(item.totalSpent)}</strong> • Cota: <strong>${formatBRL(item.perPersonTotal)}</strong>` : esc(item.reason || '')}</p>
+                <div class="text-[11px] text-slate-400">Anterior: ${formatBRL(item.previousBalance)} → Atual: <strong class="text-capy-navy">${formatBRL(item.runningBalance)}</strong></div>
+              </div>
+              <div class="flex items-center justify-between sm:justify-end gap-3">
+                ${isDin ? `<button type="button" onclick="toggleHistoryDetails('${item.id}')" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-amber-50 text-capy-navy font-bold text-xs whitespace-nowrap">${isOpen ? '▲ Ocultar' : '▼ Ver divisão'}</button>` : ''}
+                <span class="font-mono text-base font-extrabold ${isPos ? 'text-emerald-600' : 'text-rose-600'}">${isPos ? '+' : '−'} ${formatBRL(Math.abs(item.caixaDelta))}</span>
+                <button type="button" onclick="deleteHistoryEntry('${item.id}')" class="w-8 h-8 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 font-bold">✕</button>
+              </div>
             </div>
+            ${detailsHtml}
           </div>
         `;
       }).join('');
@@ -512,243 +586,6 @@
       t.classList.add('opacity-100', 'translate-y-0');
       clearTimeout(toastT);
       toastT = setTimeout(() => { t.classList.add('opacity-0', 'translate-y-3'); t.classList.remove('opacity-100', 'translate-y-0'); }, 2800);
-    }
-
-    // Leitor de Nota por Foto (Compartilhado)
-    let ocrItems = [];
-    let ocrReceiptTotal = null;
-
-    function getGeminiKey() {
-      return (window.sharedGeminiKey || localStorage.getItem(GEMINI_KEY_STORAGE) || '').trim();
-    }
-
-    async function saveGeminiKey() {
-      const val = document.getElementById('gemini-key-input').value.trim();
-      if (!val) { showToast('Cole a chave da API primeiro.'); return; }
-      window.sharedGeminiKey = val;
-      try { localStorage.setItem(GEMINI_KEY_STORAGE, val); } catch (e) {}
-      if (typeof window.saveSharedGeminiKey === 'function') {
-        try {
-          await window.saveSharedGeminiKey(val);
-          showToast('Chave salva na nuvem para toda a turma!');
-        } catch (e) {
-          showToast('Chave salva neste aparelho!');
-        }
-      } else {
-        showToast('Chave salva!');
-      }
-      updateKeyBoxUI();
-    }
-
-    function toggleKeyEdit() {
-      document.getElementById('gemini-key-setup').classList.toggle('hidden');
-    }
-
-    window.updateKeyBoxUI = function () {
-      const hasKey = !!getGeminiKey();
-      const setupEl = document.getElementById('gemini-key-setup');
-      const readyEl = document.getElementById('gemini-key-ready');
-      if (setupEl) setupEl.classList.toggle('hidden', hasKey);
-      if (readyEl) readyEl.classList.toggle('hidden', !hasKey);
-    };
-
-    function openReceiptModal() {
-      const typedPayer = document.getElementById('expense-payer').value.trim();
-      document.getElementById('ocr-payer').value = typedPayer;
-      ocrItems = [];
-      ocrReceiptTotal = null;
-      document.getElementById('ocr-loading').classList.add('hidden');
-      document.getElementById('ocr-results-area').classList.add('hidden');
-      window.updateKeyBoxUI();
-      document.getElementById('receipt-modal').classList.remove('hidden');
-    }
-
-    function closeReceiptModal() {
-      document.getElementById('receipt-modal').classList.add('hidden');
-    }
-
-    function compressImageToBase64(file) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = (ev) => {
-          const img = new Image();
-          img.onload = () => {
-            const maxDim = 1280;
-            let w = img.width, h = img.height;
-            if (w > maxDim || h > maxDim) {
-              if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
-              else { w = Math.round(w * maxDim / h); h = maxDim; }
-            }
-            const canvas = document.createElement('canvas');
-            canvas.width = w; canvas.height = h;
-            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-            resolve(canvas.toDataURL('image/jpeg', 0.82).split(',')[1]);
-          };
-          img.onerror = reject;
-          img.src = ev.target.result;
-        };
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
-    }
-
-    async function handleReceiptFile(ev) {
-      const file = ev.target.files[0];
-      ev.target.value = '';
-      if (!file) return;
-
-      const apiKey = getGeminiKey();
-      if (!apiKey) {
-        document.getElementById('gemini-key-setup').classList.remove('hidden');
-        showToast('Configure a chave da IA uma única vez acima.');
-        return;
-      }
-
-      const loading = document.getElementById('ocr-loading');
-      const resultsArea = document.getElementById('ocr-results-area');
-      loading.classList.remove('hidden');
-      resultsArea.classList.add('hidden');
-
-      try {
-        const base64Data = await compressImageToBase64(file);
-        const prompt = `Analise esta foto de nota fiscal, cupom ou recibo de compras. Extraia TODOS os itens comprados com seus respectivos valores finais (já considerando quantidade e eventuais descontos do item) e o valor total da nota. Responda APENAS com um JSON válido neste formato exato, sem markdown: {"items":[{"name":"Nome legível do produto","price":12.50}],"total":12.50}`;
-
-        const models = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-flash-latest'];
-        let parsed = null;
-        let lastErr = '';
-
-        for (const model of models) {
-          const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              contents: [{
-                parts: [
-                  { text: prompt },
-                  { inline_data: { mime_type: 'image/jpeg', data: base64Data } }
-                ]
-              }],
-              generationConfig: { responseMimeType: 'application/json' }
-            })
-          });
-
-          if (!resp.ok) {
-            const errBody = await resp.json().catch(() => ({}));
-            lastErr = errBody?.error?.message || `Erro HTTP ${resp.status}`;
-            if (resp.status === 404) continue;
-            throw new Error(lastErr);
-          }
-
-          const data = await resp.json();
-          const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-          parsed = JSON.parse(rawText.replace(/```json|```/gi, '').trim());
-          break;
-        }
-
-        if (!parsed) throw new Error(lastErr || 'Não foi possível ler a nota.');
-
-        ocrItems = Array.isArray(parsed.items)
-          ? parsed.items.map((it, idx) => ({
-              id: 'ocr_' + Date.now() + '_' + idx,
-              name: String(it.name || 'Item').trim(),
-              price: Math.round((parseFloat(it.price) || 0) * 100) / 100
-            }))
-          : [];
-        ocrReceiptTotal = typeof parsed.total === 'number' ? Math.round(parsed.total * 100) / 100 : null;
-
-        if (ocrItems.length === 0) {
-          ocrItems.push({ id: 'ocr_' + Date.now(), name: 'Compra na nota', price: ocrReceiptTotal || 0 });
-        }
-
-        renderOcrItems();
-        resultsArea.classList.remove('hidden');
-      } catch (err) {
-        alert('Falha ao ler a foto: ' + (err.message || 'Verifique a chave API e a conexão.'));
-      } finally {
-        loading.classList.add('hidden');
-      }
-    }
-
-    function renderOcrItems() {
-      const list = document.getElementById('ocr-items-list');
-      list.innerHTML = ocrItems.map((it, i) => `
-        <div class="flex items-center gap-2 bg-slate-50 p-2 rounded-xl border border-slate-200">
-          <input type="text" value="${esc(it.name)}" onchange="ocrItems[${i}].name = this.value" placeholder="Nome do item" class="flex-1 min-w-0 h-9 px-2.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-800" />
-          <input type="text" inputmode="decimal" value="${it.price.toFixed(2).replace('.', ',')}" onchange="const v = parseBRLInput(this.value); ocrItems[${i}].price = isNaN(v) ? 0 : v; updateOcrTotals();" class="w-24 h-9 px-2 rounded-lg border border-slate-300 bg-white font-mono text-xs font-bold text-right text-slate-900 shrink-0" />
-          <button type="button" onclick="deleteOcrItem(${i})" class="w-8 h-9 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 font-bold shrink-0">✕</button>
-        </div>
-      `).join('');
-      updateOcrTotals();
-    }
-
-    function addOcrItem() {
-      ocrItems.push({ id: 'ocr_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5), name: '', price: 0 });
-      renderOcrItems();
-    }
-
-    function deleteOcrItem(idx) {
-      ocrItems.splice(idx, 1);
-      renderOcrItems();
-    }
-
-    function updateOcrTotals() {
-      const sum = Math.round(ocrItems.reduce((acc, it) => acc + (parseFloat(it.price) || 0), 0) * 100) / 100;
-      document.getElementById('ocr-sum-value').textContent = formatBRL(sum);
-      document.getElementById('btn-ocr-insert-total').textContent = `Lançar Total (${formatBRL(sum)})`;
-      document.getElementById('btn-ocr-insert-items').textContent = `Lançar ${ocrItems.length} Itens Separados`;
-
-      const refEl = document.getElementById('ocr-receipt-total-ref');
-      if (ocrReceiptTotal !== null && ocrReceiptTotal > 0) {
-        const diff = Math.abs(sum - ocrReceiptTotal);
-        refEl.classList.remove('hidden');
-        refEl.innerHTML = diff < 0.02
-          ? `<span class="text-emerald-700 font-semibold">✓ Bate exatamente com o total da nota (${formatBRL(ocrReceiptTotal)})</span>`
-          : `<span class="text-amber-700 font-semibold">⚠ Total impresso na nota: ${formatBRL(ocrReceiptTotal)} (diferença de ${formatBRL(diff)})</span>`;
-      } else {
-        refEl.classList.add('hidden');
-      }
-    }
-
-    function confirmOcrInsert(mode) {
-      const payerRaw = document.getElementById('ocr-payer').value.trim();
-      if (!payerRaw) {
-        showToast('Informe o nome de quem pagou a nota.');
-        document.getElementById('ocr-payer').focus();
-        return;
-      }
-      const validItems = ocrItems.filter(it => (parseFloat(it.price) || 0) > 0);
-      if (validItems.length === 0) {
-        showToast('Adicione pelo menos um item com valor maior que zero.');
-        return;
-      }
-
-      const payer = payerRaw.charAt(0).toUpperCase() + payerRaw.slice(1);
-
-      if (mode === 'total') {
-        const total = Math.round(validItems.reduce((a, b) => a + b.price, 0) * 100) / 100;
-        const summaryNote = validItems.map(it => `${it.name || 'Item'} (${formatBRL(it.price)})`).join(', ');
-        appState.draft.expenses.push({
-          id: 'exp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
-          payer,
-          amount: total,
-          note: summaryNote
-        });
-        showToast(`Total de ${formatBRL(total)} lançado para ${payer}!`);
-      } else {
-        validItems.forEach((it, idx) => {
-          appState.draft.expenses.push({
-            id: 'exp_' + Date.now() + '_' + idx + '_' + Math.random().toString(36).slice(2, 5),
-            payer,
-            amount: Math.round(it.price * 100) / 100,
-            note: it.name || 'Item da nota'
-          });
-        });
-        showToast(`${validItems.length} itens lançados para ${payer}!`);
-      }
-
-      persistState();
-      renderAll();
-      closeReceiptModal();
     }
 
     document.addEventListener('DOMContentLoaded', renderAll);
@@ -980,6 +817,7 @@
     </section>
   </main>
 
+  <!-- Modal Leitor Inteligente de Nota -->
   <div id="receipt-modal" class="hidden fixed inset-0 z-50 bg-black/70 flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl shadow-2xl max-h-[92vh] flex flex-col overflow-hidden">
       <div class="bg-capy-navy text-white px-5 py-4 flex items-center justify-between border-b-2 border-capy-gold shrink-0">
@@ -991,21 +829,8 @@
       </div>
 
       <div class="p-5 overflow-y-auto space-y-4">
-        <div id="gemini-key-setup" class="bg-amber-50 border border-amber-300 rounded-xl p-3.5 space-y-2">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-extrabold text-capy-navy">🔑 Ativar IA para toda a turma</span>
-            <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="text-[11px] font-bold text-blue-700 underline">Gerar chave grátis ↗</a>
-          </div>
-          <p class="text-[11px] text-slate-600">Cole a chave uma única vez aqui. Ela será salva na nuvem para todos do grupo usarem.</p>
-          <div class="flex gap-2">
-            <input type="password" id="gemini-key-input" placeholder="Cole a chave AIzaSy..." class="flex-1 h-9 px-3 rounded-lg border border-slate-300 bg-white text-xs font-mono" />
-            <button type="button" onclick="saveGeminiKey()" class="px-3 h-9 rounded-lg bg-capy-navy text-capy-gold font-bold text-xs">Salvar</button>
-          </div>
-        </div>
-
-        <div id="gemini-key-ready" class="hidden flex items-center justify-between bg-emerald-50 border border-emerald-200 px-3 py-2 rounded-xl text-xs">
-          <span class="font-semibold text-emerald-800">✓ Leitura por IA liberada para toda a turma</span>
-          <button type="button" onclick="toggleKeyEdit()" class="text-capy-navy font-bold underline">Alterar</button>
+        <div id="ocr-key-status" class="bg-amber-50 border border-amber-200 px-3 py-2 rounded-xl text-xs text-amber-800 font-semibold">
+          Conectando chave da IA no Firebase...
         </div>
 
         <div>
@@ -1057,6 +882,252 @@
       </div>
     </div>
   </div>
+
+  <!-- Script do Leitor de Notas com Quantidade e Troca Automática de Modelo -->
+  <script>
+    let ocrItems = [];
+    let ocrReceiptTotal = null;
+
+    window.updateOcrKeyStatus = function () {
+      const box = document.getElementById('ocr-key-status');
+      if (!box) return;
+      if (window.sharedGeminiKey) {
+        box.className = 'bg-emerald-50 border border-emerald-200 px-3 py-2 rounded-xl text-xs text-emerald-800 font-semibold';
+        box.textContent = '✓ Leitura por IA conectada ao Firebase da turma';
+      } else {
+        box.className = 'bg-rose-50 border border-rose-200 px-3 py-2 rounded-xl text-xs text-rose-800 font-semibold';
+        box.textContent = '⚠ Chave geminiApiKey não encontrada em capivara_app/config_ia';
+      }
+    };
+
+    window.openReceiptModal = function () {
+      const typedPayer = document.getElementById('expense-payer')?.value.trim() || '';
+      document.getElementById('ocr-payer').value = typedPayer;
+      ocrItems = [];
+      ocrReceiptTotal = null;
+      document.getElementById('ocr-loading').classList.add('hidden');
+      document.getElementById('ocr-results-area').classList.add('hidden');
+      window.updateOcrKeyStatus();
+      document.getElementById('receipt-modal').classList.remove('hidden');
+    };
+
+    window.closeReceiptModal = function () {
+      document.getElementById('receipt-modal').classList.add('hidden');
+    };
+
+    function compressReceiptImage(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const maxDim = 1280;
+            let w = img.width, h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+              else { w = Math.round(w * maxDim / h); h = maxDim; }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w; canvas.height = h;
+            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL('image/jpeg', 0.82).split(',')[1]);
+          };
+          img.onerror = reject;
+          img.src = ev.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    window.handleReceiptFile = async function (ev) {
+      const file = ev.target.files[0];
+      ev.target.value = '';
+      if (!file) return;
+
+      const apiKey = (window.sharedGeminiKey || '').trim();
+      if (!apiKey) {
+        showToast('Chave da IA não carregada do Firebase.');
+        return;
+      }
+
+      const loading = document.getElementById('ocr-loading');
+      const resultsArea = document.getElementById('ocr-results-area');
+      loading.classList.remove('hidden');
+      resultsArea.classList.add('hidden');
+
+      try {
+        const base64Data = await compressReceiptImage(file);
+        const prompt = 'Analise esta foto de nota fiscal ou cupom de compras. Extraia TODOS os itens comprados com: nome do produto, quantidade inteira (qty), preço unitário (unitPrice) e valor total da linha (price). Se for produto vendido por peso (kg), use qty igual a 1 e unitPrice igual ao valor total da linha. Responda APENAS com JSON válido neste formato exato: {"items":[{"name":"Nome do produto","qty":1,"unitPrice":12.50,"price":12.50}],"total":12.50}';
+        const models = ['gemini-3.5-flash-lite', 'gemini-3.6-flash', 'gemini-3.8-flash', 'gemini-flash-latest'];
+        let parsed = null;
+        let lastErr = '';
+
+        for (const model of models) {
+          const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: 'image/jpeg', data: base64Data } }] }],
+              generationConfig: { responseMimeType: 'application/json' }
+            })
+          });
+
+          if (!resp.ok) {
+            const errBody = await resp.json().catch(() => ({}));
+            lastErr = errBody?.error?.message || `Erro HTTP ${resp.status}`;
+            if ([404, 429, 500, 503].includes(resp.status)) continue;
+            throw new Error(lastErr);
+          }
+
+          const data = await resp.json();
+          const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+          parsed = JSON.parse(rawText.replace(/```json|```/gi, '').trim());
+          break;
+        }
+
+        if (!parsed) throw new Error(lastErr || 'Não foi possível ler a nota.');
+
+        ocrItems = Array.isArray(parsed.items)
+          ? parsed.items.map((it, idx) => {
+              const rawQty = parseFloat(it.qty);
+              const qty = !isNaN(rawQty) && rawQty >= 1 ? Math.round(rawQty) : 1;
+              const rawPrice = Math.round((parseFloat(it.price) || 0) * 100) / 100;
+              const rawUnit = parseFloat(it.unitPrice);
+              const unitPrice = !isNaN(rawUnit) && rawUnit > 0
+                ? Math.round(rawUnit * 100) / 100
+                : Math.round((rawPrice / qty) * 100) / 100;
+              const price = rawPrice > 0 ? rawPrice : Math.round(unitPrice * qty * 100) / 100;
+              return {
+                id: 'ocr_' + Date.now() + '_' + idx,
+                name: String(it.name || 'Item').trim(),
+                qty,
+                unitPrice,
+                price
+              };
+            })
+          : [];
+        ocrReceiptTotal = typeof parsed.total === 'number' ? Math.round(parsed.total * 100) / 100 : null;
+
+        if (ocrItems.length === 0) {
+          const tot = ocrReceiptTotal || 0;
+          ocrItems.push({ id: 'ocr_' + Date.now(), name: 'Compra na nota', qty: 1, unitPrice: tot, price: tot });
+        }
+
+        renderOcrItems();
+        resultsArea.classList.remove('hidden');
+      } catch (err) {
+        alert('Falha ao ler a foto: ' + (err.message || 'Verifique a chave e a conexão.'));
+      } finally {
+        loading.classList.add('hidden');
+      }
+    };
+
+    function renderOcrItems() {
+      const list = document.getElementById('ocr-items-list');
+      list.innerHTML = ocrItems.map((it, i) => `
+        <div class="bg-slate-50 p-2 rounded-xl border border-slate-200 space-y-1.5">
+          <div class="flex items-center gap-2">
+            <input type="text" value="${esc(it.name)}" onchange="ocrItems[${i}].name = this.value" placeholder="Nome do item" class="flex-1 min-w-0 h-9 px-2.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-800" />
+            <button type="button" onclick="deleteOcrItem(${i})" class="w-8 h-9 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 font-bold shrink-0">✕</button>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1">
+              <button type="button" onclick="changeOcrQty(${i}, -1)" class="w-7 h-7 rounded-lg border border-slate-300 bg-white font-bold text-capy-navy active:scale-95">−</button>
+              <span class="w-8 text-center font-mono text-xs font-extrabold text-capy-navy">${it.qty}x</span>
+              <button type="button" onclick="changeOcrQty(${i}, 1)" class="w-7 h-7 rounded-lg border border-slate-300 bg-white font-bold text-capy-navy active:scale-95">+</button>
+              <span class="text-[11px] text-slate-400 ml-1">(${formatBRL(it.unitPrice)}/un)</span>
+            </div>
+            <input type="text" inputmode="decimal" value="${it.price.toFixed(2).replace('.', ',')}" onchange="updateOcrItemPrice(${i}, this.value)" class="w-24 h-8 px-2 rounded-lg border border-slate-300 bg-white font-mono text-xs font-bold text-right text-slate-900 shrink-0" />
+          </div>
+        </div>
+      `).join('');
+      updateOcrTotals();
+    }
+
+    window.changeOcrQty = function (idx, delta) {
+      const it = ocrItems[idx];
+      if (!it) return;
+      const nextQty = it.qty + delta;
+      if (nextQty <= 0) {
+        ocrItems.splice(idx, 1);
+      } else {
+        it.qty = nextQty;
+        it.price = Math.round(it.unitPrice * it.qty * 100) / 100;
+      }
+      renderOcrItems();
+    };
+
+    window.updateOcrItemPrice = function (idx, valStr) {
+      const it = ocrItems[idx];
+      if (!it) return;
+      const v = parseBRLInput(valStr);
+      it.price = isNaN(v) ? 0 : v;
+      it.unitPrice = it.qty > 0 ? Math.round((it.price / it.qty) * 100) / 100 : it.price;
+      renderOcrItems();
+    };
+
+    window.addOcrItem = function () {
+      ocrItems.push({ id: 'ocr_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5), name: '', qty: 1, unitPrice: 0, price: 0 });
+      renderOcrItems();
+    };
+
+    window.deleteOcrItem = function (idx) {
+      ocrItems.splice(idx, 1);
+      renderOcrItems();
+    };
+
+    window.updateOcrTotals = function () {
+      const sum = Math.round(ocrItems.reduce((acc, it) => acc + (parseFloat(it.price) || 0), 0) * 100) / 100;
+      document.getElementById('ocr-sum-value').textContent = formatBRL(sum);
+      document.getElementById('btn-ocr-insert-total').textContent = `Lançar Total (${formatBRL(sum)})`;
+      document.getElementById('btn-ocr-insert-items').textContent = `Lançar ${ocrItems.length} Itens Separados`;
+
+      const refEl = document.getElementById('ocr-receipt-total-ref');
+      if (ocrReceiptTotal !== null && ocrReceiptTotal > 0) {
+        const diff = Math.abs(sum - ocrReceiptTotal);
+        refEl.classList.remove('hidden');
+        refEl.innerHTML = diff < 0.02
+          ? `<span class="text-emerald-700 font-semibold">✓ Bate com o total da nota (${formatBRL(ocrReceiptTotal)})</span>`
+          : `<span class="text-amber-700 font-semibold">⚠ Total na nota: ${formatBRL(ocrReceiptTotal)} (diferença de ${formatBRL(diff)})</span>`;
+      } else {
+        refEl.classList.add('hidden');
+      }
+    };
+
+    window.confirmOcrInsert = function (mode) {
+      const payerRaw = document.getElementById('ocr-payer').value.trim();
+      if (!payerRaw) {
+        showToast('Informe quem pagou a nota.');
+        document.getElementById('ocr-payer').focus();
+        return;
+      }
+      const validItems = ocrItems.filter(it => (parseFloat(it.price) || 0) > 0);
+      if (validItems.length === 0) {
+        showToast('Adicione pelo menos um item com valor.');
+        return;
+      }
+
+      const payer = payerRaw.charAt(0).toUpperCase() + payerRaw.slice(1);
+      const labelItem = (it) => `${it.qty > 1 ? it.qty + 'x ' : ''}${it.name || 'Item'}`;
+
+      if (mode === 'total') {
+        const total = Math.round(validItems.reduce((a, b) => a + b.price, 0) * 100) / 100;
+        const summaryNote = validItems.map(it => `${labelItem(it)} (${formatBRL(it.price)})`).join(', ');
+        appState.draft.expenses.push({ id: 'exp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5), payer, amount: total, note: summaryNote });
+        showToast(`Total de ${formatBRL(total)} lançado para ${payer}!`);
+      } else {
+        validItems.forEach((it, idx) => {
+          appState.draft.expenses.push({ id: 'exp_' + Date.now() + '_' + idx + '_' + Math.random().toString(36).slice(2, 5), payer, amount: Math.round(it.price * 100) / 100, note: labelItem(it) });
+        });
+        showToast(`${validItems.length} itens lançados para ${payer}!`);
+      }
+
+      persistState();
+      renderAll();
+      closeReceiptModal();
+    };
+  </script>
 
   <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-200">
     <div class="bg-capy-navy text-white border border-capy-gold/50 px-4 py-2.5 rounded-xl shadow-xl text-xs sm:text-sm font-semibold">
