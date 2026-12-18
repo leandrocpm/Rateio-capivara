@@ -79,6 +79,7 @@
     const STORAGE_KEY = 'rateio_jantar_capivara_v3';
     window.pushStateToCloud = null;
     window.sharedGeminiKey = '';
+    window.editingHistoryId = null;
 
     function getTodayISO() {
       const n = new Date();
@@ -203,6 +204,15 @@
       if (dIn.value !== appState.draft.date) dIn.value = appState.draft.date;
       if (parseInt(pIn.value, 10) !== c.people) pIn.value = c.people;
       if (document.activeElement !== mIn && mIn.value !== (appState.draft.menu || '')) mIn.value = appState.draft.menu || '';
+
+      const editBanner = document.getElementById('editing-banner');
+      if (editBanner) {
+        const isEditing = Boolean(window.editingHistoryId);
+        editBanner.classList.toggle('hidden', !isEditing);
+        if (isEditing) {
+          document.getElementById('editing-banner-date').textContent = formatDateBR(appState.draft.date);
+        }
+      }
 
       document.getElementById('nav-caixa-badge').textContent = formatBRL(caixa);
       document.getElementById('expenses-count').textContent = appState.draft.expenses.length;
@@ -458,6 +468,21 @@
       renderAll();
     }
 
+    function resetDraftToToday() {
+      document.activeElement?.blur();
+      window.editingHistoryId = null;
+      appState.draft = { date: getTodayISO(), peopleCount: 15, menu: '', expenses: [] };
+      const mIn = document.getElementById('input-menu');
+      if (mIn) mIn.value = '';
+    }
+
+    window.cancelEditHistoryDinner = function () {
+      resetDraftToToday();
+      persistState();
+      renderAll();
+      showToast('Edição cancelada! Jantar de Hoje zerado.');
+    };
+
     function addExpenseSubmit(e) {
       e.preventDefault();
       const payerEl = document.getElementById('expense-payer');
@@ -496,9 +521,7 @@
       };
       if (idx !== -1) appState.history[idx] = rec; else appState.history.push(rec);
 
-      appState.draft.expenses = [];
-      appState.draft.menu = '';
-      appState.draft.date = getTodayISO();
+      resetDraftToToday();
       persistState();
       renderAll();
       switchTab('caixa');
@@ -508,6 +531,7 @@
     function deleteHistoryEntry(id) {
       if (!confirm('Excluir este registro e recalcular o Caixa?')) return;
       appState.history = appState.history.filter(h => h.id !== id);
+      if (window.editingHistoryId === id) resetDraftToToday();
       persistState();
       renderAll();
     }
@@ -515,7 +539,7 @@
     window.editHistoryDinner = function (id) {
       const item = appState.history.find(h => h.id === id);
       if (!item || item.type !== 'dinner') return;
-      if (appState.draft.expenses.length > 0 && !confirm('Existem gastos abertos em "Jantar de Hoje". Deseja substituí-los para editar este jantar salvo?')) return;
+      if (appState.draft.expenses.length > 0 && window.editingHistoryId !== id && !confirm('Existem gastos abertos em "Jantar de Hoje". Deseja substituí-los para editar este jantar salvo?')) return;
 
       const restoredExpenses = Array.isArray(item.expenses) && item.expenses.length > 0
         ? JSON.parse(JSON.stringify(item.expenses))
@@ -526,6 +550,7 @@
             note: 'Importado do histórico'
           }));
 
+      window.editingHistoryId = id;
       appState.draft = {
         date: item.date,
         peopleCount: Math.max(1, parseInt(item.peopleCount, 10) || 1),
@@ -536,7 +561,7 @@
       persistState();
       renderAll();
       switchTab('rateio');
-      showToast('Jantar carregado! Altere o que precisar e toque em Fechar Jantar para salvar.');
+      showToast('Jantar carregado! Altere e toque em Fechar Jantar (ou Cancelar / Zerar).');
       setTimeout(() => document.getElementById('input-menu')?.focus(), 150);
     };
 
@@ -681,6 +706,15 @@
   <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-5">
 
     <section id="view-rateio" class="space-y-6">
+      <div id="editing-banner" class="hidden bg-amber-50 border-2 border-amber-300 rounded-2xl px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 shadow-sm">
+        <div class="text-xs sm:text-sm font-bold text-capy-navy">
+          ✏️ Editando jantar salvo de <span id="editing-banner-date" class="font-mono"></span>
+        </div>
+        <button type="button" onclick="cancelEditHistoryDinner()" class="px-3 py-1.5 rounded-xl bg-white border border-amber-300 text-rose-600 font-extrabold text-xs whitespace-nowrap self-start sm:self-auto">
+          Cancelar / Zerar
+        </button>
+      </div>
+
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 pb-3.5 mb-4 border-b border-slate-100">
           <div class="flex items-center gap-2">
