@@ -391,7 +391,8 @@
                 <p class="text-xs text-slate-500">${isDin ? `Gasto: <strong>${formatBRL(item.totalSpent)}</strong> • Cota: <strong>${formatBRL(item.perPersonTotal)}</strong>` : esc(item.reason || '')}</p>
                 <div class="text-[11px] text-slate-400">Anterior: ${formatBRL(item.previousBalance)} → Atual: <strong class="text-capy-navy">${formatBRL(item.runningBalance)}</strong></div>
               </div>
-              <div class="flex items-center justify-between sm:justify-end gap-3">
+              <div class="flex items-center justify-between sm:justify-end gap-2">
+                ${isDin ? `<button type="button" onclick="editHistoryDinner('${item.id}')" class="px-2.5 py-1.5 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 text-capy-navy font-bold text-xs whitespace-nowrap">✏️ Editar</button>` : ''}
                 ${isDin ? `<button type="button" onclick="toggleHistoryDetails('${item.id}')" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-amber-50 text-capy-navy font-bold text-xs whitespace-nowrap">${isOpen ? '▲ Ocultar' : '▼ Ver divisão'}</button>` : ''}
                 <span class="font-mono text-base font-extrabold ${isPos ? 'text-emerald-600' : 'text-rose-600'}">${isPos ? '+' : '−'} ${formatBRL(Math.abs(item.caixaDelta))}</span>
                 <button type="button" onclick="deleteHistoryEntry('${item.id}')" class="w-8 h-8 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 font-bold">✕</button>
@@ -471,6 +472,7 @@
         peopleCount: c.people, totalSpent: Math.round(c.totalSpent * 100) / 100,
         perPersonTotal: Math.round(c.rounded * 100) / 100, caixaDelta: Math.round(c.totalCaixaDay * 100) / 100,
         payersSummary: c.payers.map(p => ({ name: p.name, totalPaid: Math.round(p.totalPaid * 100) / 100 })),
+        expenses: JSON.parse(JSON.stringify(appState.draft.expenses)),
         createdAt: Date.now()
       };
       if (idx !== -1) appState.history[idx] = rec; else appState.history.push(rec);
@@ -490,6 +492,34 @@
       persistState();
       renderAll();
     }
+
+    window.editHistoryDinner = function (id) {
+      const item = appState.history.find(h => h.id === id);
+      if (!item || item.type !== 'dinner') return;
+      if (appState.draft.expenses.length > 0 && !confirm('Existem gastos abertos em "Jantar de Hoje". Deseja substituí-los para editar este jantar salvo?')) return;
+
+      const restoredExpenses = Array.isArray(item.expenses) && item.expenses.length > 0
+        ? JSON.parse(JSON.stringify(item.expenses))
+        : (item.payersSummary || []).map((p, i) => ({
+            id: 'exp_hist_' + Date.now() + '_' + i,
+            payer: p.name,
+            amount: Math.round((p.totalPaid || 0) * 100) / 100,
+            note: 'Importado do histórico'
+          }));
+
+      appState.draft = {
+        date: item.date,
+        peopleCount: Math.max(1, parseInt(item.peopleCount, 10) || 1),
+        menu: item.menu || '',
+        expenses: restoredExpenses
+      };
+
+      persistState();
+      renderAll();
+      switchTab('rateio');
+      showToast('Jantar carregado! Altere o que precisar e toque em Fechar Jantar para salvar.');
+      setTimeout(() => document.getElementById('input-menu')?.focus(), 150);
+    };
 
     function toggleCaixaManualForm(type) {
       document.getElementById('manual-type').value = type;
